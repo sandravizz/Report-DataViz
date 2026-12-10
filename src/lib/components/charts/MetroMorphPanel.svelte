@@ -50,11 +50,22 @@
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
   import MetroPanel from "./MetroPanel.svelte";
+  import { steppedProgress } from "$lib/stepped-progress.svelte.js";
   import { brand, ink, neutral, textOn } from "$lib/colors";
   import { yearTickFormat } from "$lib/chart-theme";
   import { formatNumber } from "$lib/format";
 
-  let { pair, progress = 1 } = $props();
+  // `scroll` is the figure's scroll progress; `progress`, which everything
+  // below reads, is the PLAYED progress: the morph is triggered by the
+  // scroll and then plays over a fixed time (lib/stepped-progress.svelte.js,
+  // Sandra 2026-11-20). The move runs from morphStart to 1, so the frames
+  // fade in at its end.
+  let { pair, progress: scroll = 1 } = $props();
+  const played = steppedProgress(
+    () => scroll,
+    () => [[pair.stages.morphStart, 1, 1600]],
+  );
+  const progress = $derived(played.current);
 
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);

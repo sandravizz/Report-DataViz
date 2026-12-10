@@ -81,11 +81,32 @@
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
   import MetroPanel from "./MetroPanel.svelte";
+  import { steppedProgress } from "$lib/stepped-progress.svelte.js";
   import { brand, ink, neutral, textOn } from "$lib/colors";
   import { formatNumber } from "$lib/format";
   import { loadLand, loadStreets, streetLayers } from "$lib/street-map.js";
 
-  let { pair, progress = 1 } = $props();
+  // `scroll` is the figure's scroll progress; `progress`, which everything
+  // below reads, is the PLAYED progress (lib/stepped-progress.svelte.js,
+  // Sandra 2026-11-20): each of the four moves is TRIGGERED by the scroll
+  // and then plays over a fixed time, instead of following the scroll frame
+  // by frame. The rests between them still follow the scroll, so the timed
+  // fades, zooms and notes keep their `at`s. The map move starts 0.04
+  // early, where the panel frames begin to leave (`leaving` below).
+  let { pair, progress: scroll = 1 } = $props();
+  const played = steppedProgress(
+    () => scroll,
+    () => {
+      const st = pair.stages;
+      return [
+        [st.stretchStart, st.stretchEnd],
+        [st.linesStart, st.linesEnd, 1200],
+        [st.panelsStart, st.panelsEnd, 1200],
+        [st.mapStart - 0.04, st.mapEnd, 1600],
+      ];
+    },
+  );
+  const progress = $derived(played.current);
 
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);

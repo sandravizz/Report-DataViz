@@ -118,3 +118,31 @@ both section types identical.
 
 Rule of thumb: keep per-transition runway comfortably above ~80vh so readers
 can absorb each chart before the next swap.
+
+## Triggered moves (2026-11-20, paris-demo)
+
+The métro morph and story used to be **scrubbed**: the shape on screen was a
+direct function of the scroll position. Readers found that messy. A fast
+scroll flashed a move past, and a slow one left long stretches where nothing
+seemed to happen.
+
+Now a move is **triggered** by the scroll and **played** over a fixed time
+(`src/lib/stepped-progress.svelte.js`):
+
+- Scrolling into a move starts it. It plays to its end in about a second,
+  whether the reader keeps scrolling or stops.
+- Scrolling back up through it plays it back to its start. A reverse needs
+  a real scroll back (40% of the move's scroll span), so a trackpad bounce
+  does not flip it.
+- Between moves, the figure still follows the scroll exactly. Timed fades,
+  zooms and text notes keep their thresholds.
+- Moves passed in one fling play one after another, faster. More than three
+  at once snap. With reduced motion turned on, every move snaps.
+
+A panel opts in by passing its moves, as `[from, to, ms?]` in its own
+progress fractions, and reading the played progress instead of the scroll.
+Its shape maths is unchanged. The moves now are the morph in Figure 6/7 and
+the four moves of the métro story (stretch, lines, panels, map).
+
+The scroll room inside a move is now spent waiting, so stages can be
+tightened: each move needs only a short span of scroll to trigger it.
