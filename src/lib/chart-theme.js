@@ -1,20 +1,86 @@
 import { defaultChartPadding } from "layerchart";
-import { ink } from "$lib/colors.js";
+import { ink, gridLine } from "$lib/colors.js";
 
-// Chart panels sit on plain white (ScrollySection), not the theme's base-100
-// — that grey is only behind header/footer/landing. Line casings and any
-// halo must match against this.
-export const chartSurface = "#ffffff";
+// The one width that separates the phone/tablet layout from the desktop one,
+// and the single knob for every viewport-conditional value in this file.
+//
+// It MUST track `--breakpoint-lg` in src/styles/tailwind.css (87.5rem =
+// 1400px). This file used to say 1024 while the layout moved at 1400, so the
+// whole 1024–1400 band got the tablet LAYOUT with desktop tooltips, halos and
+// annotation placements (fixed on paris-demo, ported 2026-12-16). Every panel
+// feeds this the WINDOW width (`<svelte:window bind:innerWidth />`), not the
+// plot width, so it compares like with like against the CSS breakpoint.
+export const DESKTOP_MIN = 1400;
+
+// Charts sit on the report ground (base-200), the same as the text: one
+// ground everywhere since the paris-demo port (2026-12-16; it was white with
+// faded seams). Line casings and label halos are painted in it.
+export const chartSurface = "#EFF1EF";
 
 // Deliberately no `stroke`: it would be an SVG presentation attribute, which
 // can never outrank LayerChart's own stylesheet rule for the axis-label halo.
 // That halo is killed globally in tailwind.css's `@layer utilities` instead.
 export const tickLabelProps = { fill: ink, class: "text-xs font-light" };
 
-// No tick marks and no axis rule, on every axis of every chart. tickLength
-// still matters with tickMarks off — it is the label's gap from the axis.
-export const xAxisProps = { tickLength: 4, tickMarks: false, rule: false, tickLabelProps };
-export const yAxisProps = { tickLength: 4, tickMarks: false, rule: false, tickLabelProps };
+// X AXIS, Bloomberg style (ported from paris-demo, 2026-12-16): an ink axis
+// line with a short tick under every label. `stroke` colours the rule and the
+// tick marks only; LayerChart does not pass it to the labels, so they keep
+// their fill and the halo rule in tailwind.css. The label's dy overrides
+// LayerChart's default of `tickLength`, which would sit the text flush
+// against the tick's end.
+const X_TICK_LENGTH = 5;
+// Air between a tick's end and its label.
+const X_LABEL_GAP = 6;
+export const xAxisProps = {
+  rule: true,
+  stroke: ink,
+  tickMarks: true,
+  tickLength: X_TICK_LENGTH,
+  tickLabelProps: { ...tickLabelProps, dy: X_TICK_LENGTH + X_LABEL_GAP },
+};
+
+// Y AXIS ON THE LEFT, labels ON TOP OF THEIR GRIDLINES (paris-demo's
+// yAxisLeftProps, ported 2026-12-16): left-aligned at the START of each
+// gridline and sitting just above it; no tick marks, no rule. Sandra keeps
+// the y axis on the left on this report.
+export const yAxisProps = {
+  placement: "left",
+  tickMarks: false,
+  rule: false,
+  tickLabelProps: { ...tickLabelProps, textAnchor: "start", verticalAnchor: "end", dx: 0, dy: -3 },
+};
+
+// Gridlines in paris-demo's colour and transparency: the ink #1F281D at 10%,
+// LayerChart's own default mix, written out as rgba because the PNG export
+// re-serializes the SVG away from the stylesheet, where a CSS variable chain
+// falls back to black.
+export const gridStroke = gridLine;
+
+// Room at the left end of the range for the y labels: "3,500" at text-xs
+// (~27px) plus a gap before the data.
+const Y_LABEL_ROOM = 36;
+// Space end labels need to the right of the last data point. Phones get
+// less — width is scarce there.
+export function endLabelSpace(innerWidth) {
+  return innerWidth < DESKTOP_MIN ? 52 : 80;
+}
+
+// The plot's label strips, as the chart-level `xPadding` [left, right] of
+// every time-axis chart. LayerChart pads the scale's DOMAIN by these pixels
+// while the range stays full width, so the data and the x ticks move in and
+// the x axis line and the gridlines run on to the edges — under the y labels
+// and past the last tick. Left: the y labels' room. Right: the end labels'
+// space, or a 6px overhang without them.
+export function plotXPadding(innerWidth, hasEndLabels = false) {
+  return [Y_LABEL_ROOM, hasEndLabels ? endLabelSpace(innerWidth) : 6];
+}
+
+// Chart padding once the y labels live inside the range: no gutter on
+// either side, so the axis line and gridlines start flush with the figure
+// column (title, subtitle, source) above and below.
+export function chartPadding(extra = {}) {
+  return defaultChartPadding({ left: 0, right: 0, ...extra });
+}
 
 // X ticks for year axes, on the quarter-century grid (1800, 1825, … 2100) so
 // a tick and its gridline always land on 2025, where the projection bands
@@ -27,33 +93,66 @@ export function quarterCenturyTicks(startYear, endYear) {
   return ticks;
 }
 
-// Quarter-century ticks crowd a narrow x axis, so mobile keeps only the
-// half-century years — unless that leaves fewer than three ticks, as on a
-// short-range chart. (1024 is the mobile threshold throughout this file.)
+// Quarter-century ticks crowd a narrow x axis, so below the desktop layout
+// only the half-century years stay — unless that leaves fewer than three
+// ticks, as on a short-range chart.
 export function halfCenturyTicksOnMobile(ticks, innerWidth) {
-  if (!ticks || innerWidth >= 1024) return ticks;
+  if (!ticks || innerWidth >= DESKTOP_MIN) return ticks;
   const halved = ticks.filter((d) => d.getFullYear() % 50 === 0);
   return halved.length >= 3 ? halved : ticks;
 }
 
-// Default y ticks: the scale's own candidates with 0 dropped — the plot
-// already sits flush against the axis there, so a "0" label is clutter.
-// Figures needing exact values pass pair.yTicks, which is used as-is instead.
-export function excludeZeroTick(scale) {
-  const candidates = typeof scale.ticks === "function" ? scale.ticks() : scale.domain();
+// Year labels (ported from paris-demo, 2026-12-16): the first and last tick
+// spell the year in full, the ones between abbreviate to ’yy
+// (1800 ’25 ’50 ’75 1900 …). The apostrophe is a real ’ (U+2019): a bare "25"
+// reads as a number, not a year.
+//
+// One addition for this report: its axes run 1800–2100, across two century
+// turns, so a bare ’00 would be 1900 or 2000. Century years are written in
+// full as well, which makes every label unambiguous.
+//
+// Pass the ticks the axis actually draws: the ends are found from them, so
+// the thinned mobile set still ends on full years.
+export function yearTickFormat(ticks) {
+  const years = (ticks ?? []).map((d) => d.getFullYear());
+  const first = Math.min(...years);
+  const last = Math.max(...years);
+  return (d) => {
+    const year = d.getFullYear();
+    if (year === first || year === last || year % 100 === 0) return String(year);
+    return `’${String(year % 100).padStart(2, "0")}`;
+  };
+}
+
+// Tooltip header for a time x axis: the year alone. The x values are Dates
+// pinned to 1 January, so LayerChart's default header spells that out
+// ("1 January 2035"). Values that aren't Dates (categorical bars) pass
+// through untouched, so a panel can hand this to every tooltip it renders.
+export function tooltipHeaderYear(d) {
+  return d instanceof Date ? String(d.getFullYear()) : d;
+}
+
+// TOOLTIP CARD (paris-demo, ported 2026-12-16): one type size, weight and
+// spacing for every chart's tooltip. Desktop keeps LayerChart's defaults;
+// below lg the full-size card covers most of the marks it describes, so it
+// tightens there: smaller type, less padding and row gap. Spread into a
+// chart's `props.tooltip`; `headerFormat` is the panel's header format.
+export function tooltipCard(headerFormat) {
+  return {
+    root: { class: "max-lg:px-1.5 max-lg:py-1 max-lg:text-xs max-lg:leading-4" },
+    list: { class: "max-lg:gap-x-2 max-lg:gap-y-0.5" },
+    header: { class: "max-lg:mb-0.5 max-lg:pb-0.5", format: headerFormat },
+  };
+}
+
+// Default y ticks: the scale's own candidates with 0 dropped — the x axis
+// line is the zero, so a "0" label is clutter. Figures needing exact values
+// pass pair.yTicks, which is used as-is instead. `count` forwards to
+// scale.ticks() for a specific step.
+export function excludeZeroTick(scale, count) {
+  const candidates = typeof scale.ticks === "function" ? scale.ticks(count) : scale.domain();
   return candidates.filter((tick) => tick !== 0);
 }
-
-// Tooltips are desktop-only — on touch they can freeze mid-scroll
-// (docs/tooltip-mobile-freeze-bug.md). Every chart passes this as its
-// `tooltipContext` rather than a hardcoded boolean.
-export function desktopTooltips(innerWidth) {
-  return innerWidth >= 1024;
-}
-
-// Numeric y tick labels overflow the default 20px left gutter; this keeps
-// them inside the container so plot and legend stay flush with the title.
-export const yLabelPadding = { left: 36 };
 
 // Halo behind end/direct labels and annotation callouts, so a label stays
 // legible where it crosses a gridline, a projection band or another series.
@@ -63,55 +162,49 @@ export const yLabelPadding = { left: 36 };
 // the stylesheet, and only attributes survive that trip.
 //
 // Requires tailwind.css's halo rule to stay scoped to `:not([stroke])` — see
-// the comment there. Mobile takes a narrower halo; 8px around 12px text is
+// the comment there. Phones take a narrower halo; 8px around 12px text is
 // right on a wide plot but swallows the gap between neighbours on a phone.
 export function endLabelHalo(innerWidth) {
-  return { stroke: chartSurface, strokeWidth: innerWidth < 1024 ? 3 : 8 };
+  return { stroke: chartSurface, strokeWidth: innerWidth < DESKTOP_MIN ? 3 : 8 };
 }
 
-// Applies a point annotation's optional `mobile` override on narrow
-// viewports, where the desktop placement would run past the plot edge — SVG
+// Applies a point annotation's optional `mobile` override below the desktop
+// layout, where the desktop placement would run past the plot edge — SVG
 // text neither clips nor wraps on its own, so it has to be repositioned.
+// `mobile: false` drops an annotation there altogether.
 export function resolveAnnotations(annotations, innerWidth) {
   // The halo is applied here, not baked into the presets in
   // annotation-presets.js: those are built once at module scope, with no
-  // viewport to read, so anything baked in there is stuck at one breakpoint.
-  // Every annotation in the report reaches its panel through this function,
-  // which does have `innerWidth`. Merged UNDER the annotation's own label
-  // props, so a figure can still override or drop it.
+  // viewport to read. Merged UNDER the annotation's own label props, so a
+  // figure can still override or drop it.
   const halo = endLabelHalo(innerWidth);
-  return annotations.map(({ mobile, ...annotation }) => {
-    const resolved =
-      innerWidth < 1024 && mobile
-        ? {
-            ...annotation,
-            ...mobile,
-            props: {
-              ...annotation.props,
-              ...mobile.props,
-              label: { ...annotation.props?.label, ...mobile.props?.label },
-            },
-          }
-        : annotation;
-    return {
-      ...resolved,
-      props: { ...resolved.props, label: { ...halo, ...resolved.props?.label } },
-    };
-  });
+  const small = innerWidth < DESKTOP_MIN;
+  return annotations
+    .filter(({ mobile }) => !(small && mobile === false))
+    .map(({ mobile, ...annotation }) => {
+      const resolved =
+        small && mobile
+          ? {
+              ...annotation,
+              ...mobile,
+              props: {
+                ...annotation.props,
+                ...mobile.props,
+                label: { ...annotation.props?.label, ...mobile.props?.label },
+              },
+            }
+          : annotation;
+      return {
+        ...resolved,
+        props: { ...resolved.props, label: { ...halo, ...resolved.props?.label } },
+      };
+    });
 }
 
-// Right-hand padding reserved for LineChartPanel's end-of-line labels.
-// Mobile gets a tighter margin — width is scarce there and the labels wrap
-// (see endLabelMobileWrap) instead of running wide.
-export function endLabelPadding(innerWidth, hasLabels, extra = {}) {
-  const labelSpace = innerWidth < 1024 ? 52 : 80;
-  return defaultChartPadding(hasLabels ? { ...extra, right: labelSpace } : extra);
-}
-
-// Mobile override for end-of-line labels: the reserved margin is too tight
-// for longer names on one line, so wrap. lineHeight must be pinned — Text
-// defaults to a flat 16px (1em against an assumed 16px base, not our
-// text-xs/12px), which leaves oversized gaps between wrapped lines.
+// Override for end-of-line labels below the desktop layout: the reserved
+// space is too tight for longer names on one line, so wrap. lineHeight must
+// be pinned — Text defaults to a flat 16px, which leaves oversized gaps
+// between wrapped lines at text-xs.
 export const endLabelMobileWrap = {
   props: { label: { width: 44, truncate: false, lineHeight: "13px" } },
 };

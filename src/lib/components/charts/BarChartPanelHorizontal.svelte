@@ -2,7 +2,8 @@
   import { BarChart, defaultChartPadding } from "layerchart";
   import { scaleBand, scaleLinear } from "d3-scale";
   import { max } from "d3-array";
-  import { tickLabelProps, yAxisProps, desktopTooltips } from "$lib/chart-theme";
+  import { tickLabelProps, tooltipCard, DESKTOP_MIN } from "$lib/chart-theme";
+  import { TapTooltip } from "$lib/tapTooltip.svelte.js";
   import { colors, nameInk } from "$lib/colors";
   import { formatNumber } from "$lib/format";
 
@@ -13,7 +14,12 @@
   // Category labels are long; give them a generous left gutter and let them
   // word-wrap to fit it (bars can spare the width). Wrapping is width-based,
   // so labels reflow per breakpoint instead of relying on hard \n breaks.
-  const labelGutter = $derived(innerWidth < 1024 ? 150 : 200);
+  const labelGutter = $derived(innerWidth < DESKTOP_MIN ? 150 : 200);
+
+  // Tooltip pins on click/tap, so it works on phones too
+  // (lib/tapTooltip.svelte.js).
+  let context = $state();
+  const tip = new TapTooltip(() => context);
 </script>
 
 <svelte:window bind:innerWidth />
@@ -27,7 +33,8 @@
   xRange={({ width }) => [0, width]}
   orientation="horizontal"
   axis="y"
-  tooltipContext={desktopTooltips(innerWidth)}
+  bind:context
+  tooltipContext={tip.props}
   grid={false}
   labels
   padding={defaultChartPadding({ left: labelGutter, right: 40 })}
@@ -51,8 +58,12 @@
     // PNG export re-serializes the SVG away from the stylesheet, where
     // LayerChart's currentColor default resolves to black.
     rule: { stroke: colors.quiet, strokeWidth: 1 },
+    // The category axis keeps its own setup: chart-theme's yAxisProps now
+    // puts value labels on top of gridlines, which a band axis has none of.
     yAxis: {
-      ...yAxisProps,
+      tickLength: 4,
+      tickMarks: false,
+      rule: false,
       tickLabelProps: {
         ...tickLabelProps,
         // These aren't reference text like a year axis — they name the bars,
@@ -78,6 +89,7 @@
       format: (d) => `${pair.valuePrefix ?? ""}${formatNumber(d)}`,
     },
     tooltip: {
+      ...tooltipCard((d) => d),
       item: {
         label: "",
         color: null,

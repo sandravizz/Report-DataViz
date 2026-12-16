@@ -27,12 +27,12 @@ export const ink = "#5C6C56";
 // same grey lightened, never a different hue. 2.8:1 on white.
 export const mutedTextGray = "#8F9F89";
 
-// Gridlines. Lighter than `colors.quiet` on purpose: a gridline sits BEHIND
-// the data, while a quiet bar or region line IS data, just unemphasized. Kept
-// at the very bottom of the visible range: charts that also carry a hatched
-// projection band already have enough background texture, and a stronger grid
-// competes with it.
-export const gridLine = "#ECEFEC";
+// Gridlines: the ink #1F281D at 10%, paris-demo's colour and transparency
+// (ported 2026-12-16; was a solid #ECEFEC for the old white figure surface).
+// Still lighter than `colors.quiet`: a gridline sits BEHIND the data, while a
+// quiet bar or region line IS data, just unemphasized. rgba, not a CSS
+// variable, so the PNG export keeps it.
+export const gridLine = "rgba(31, 40, 29, 0.1)";
 
 // Series colors, named by the JOB a series does, never by hue. There are only
 // three, and a figure picks one by asking what the series means: the outcome

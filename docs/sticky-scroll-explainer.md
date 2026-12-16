@@ -1,14 +1,9 @@
 # How the sticky scroll sections work
 
-Notes on the scrollytelling mechanics in this project — why the figures stay
-pinned while you scroll, what controls how long they stay pinned, and how the
-chart animation is paced. Written 2026-07-05; updated 2026-08-18, when the
-chapter title/intro sections stopped being pinned at all.
-
-**Only the visualization surface is sticky.** Chapter text scrolls past
-normally: its section is plain `min-h-screen` flow content with no tall
-container and no sticky child. Everything below describes the chart sections
-(`ScrollySection.svelte`), which are the only pinned things on the page.
+Notes on the scrollytelling mechanics in this project — why sections stay pinned
+while you scroll, what controls how long they stay pinned, and how the chart
+animation is paced. Written 2026-07-05, after equalizing the title and chart
+section stickiness.
 
 ## The core trick: a tall container with a sticky, screen-sized child
 
@@ -71,7 +66,7 @@ Worst case: a section with **one** chart got `1 × 120 + 200 = 320vh` of
 container, i.e. **220vh of runway with nothing to animate** — you scrolled
 more than two full screens while the picture stayed completely still. That
 dead stretch is the **tail**, and it made chart sections feel far heavier than
-they needed to.
+the 50vh title sections.
 
 ## Transitions, not charts (the fix)
 
@@ -85,6 +80,9 @@ The new formula counts the actual swaps:
 height = (numberOfCharts − 1) × 80vh + 140vh + (multi-step ? 60vh hold : 0)
 ```
 
+(The two constants were later cut from 120/200 to 80/140 in the code, after
+the original pacing read as too slow; the numbers below are the current ones.)
+
 - **1-chart section:** zero transitions → just the 140vh base → 40vh of
   runway, a short pause and out.
 - **3-chart section:** two transitions → 140 + 160 = 300vh, plus the 60vh
@@ -95,26 +93,56 @@ height = (numberOfCharts − 1) × 80vh + 140vh + (multi-step ? 60vh hold : 0)
 
 `activeIndex` rounds `progress`, so each swap happens midway between two
 anchors: an interior step is on screen for a full 80vh, but the first and last
-are on screen for only 40vh. That is too short for the final step's draw-in
-(the line, its end label, then a callout ~2.8s in) — the reader starts the
-animation and is already scrolling out of the figure.
+are on screen for only 40vh. That is too short for the last step — the reader
+reaches it and is already scrolling out of the figure while whatever it
+animates is still running.
 
 `HOLD_VH` adds 60vh to a multi-step section and keeps it OUT of the step
 maths: `progress` is computed over `containerHeight − 100vh − hold`, clamps at
 1, so those 60vh are spent with the last step simply held. The first step
-needs no equivalent — it animates on entry, while the section is still
-arriving — and a single-chart section has no mid-pin step, so its height is
-unchanged.
+needs no equivalent — it arrives with the section — and a single-chart section
+has no mid-pin step, so its height is unchanged.
+
+The title/intro sections were changed from `h-[150vh]` to `h-[200vh]` at the
+same time, doubling their pause from 50vh to 100vh and making the base feel of
+both section types identical.
 
 ## Tuning knobs
 
 | Feel | Knob | Where |
 | --- | --- | --- |
-| Chapter text screen height | `min-h-screen` on the section's inner div | `src/routes/+page.svelte` |
+| Title/intro pause length | `h-[200vh]` on the section | `src/routes/+page.svelte` |
 | Chart section base pause | the `BASE_VH` constant | `src/lib/components/ScrollySection.svelte` |
 | Speed of chart swaps | the `STEP_VH` per-transition constant | `src/lib/components/ScrollySection.svelte` |
 | Dwell after the last step's animation | the `HOLD_VH` constant | `src/lib/components/ScrollySection.svelte` |
 
-Both constants were cut (120→80, 200→140) after the original pacing read as
-too slow. Keep per-transition runway comfortably above ~60vh so readers can
-absorb each chart before the next swap.
+Rule of thumb: keep per-transition runway comfortably above ~80vh so readers
+can absorb each chart before the next swap.
+
+## Triggered moves (2026-11-20, paris-demo)
+
+The métro morph and story used to be **scrubbed**: the shape on screen was a
+direct function of the scroll position. Readers found that messy. A fast
+scroll flashed a move past, and a slow one left long stretches where nothing
+seemed to happen.
+
+Now a move is **triggered** by the scroll and **played** over a fixed time
+(`src/lib/stepped-progress.svelte.js`):
+
+- Scrolling into a move starts it. It plays to its end in about a second,
+  whether the reader keeps scrolling or stops.
+- Scrolling back up through it plays it back to its start. A reverse needs
+  a real scroll back (40% of the move's scroll span), so a trackpad bounce
+  does not flip it.
+- Between moves, the figure still follows the scroll exactly. Timed fades,
+  zooms and text notes keep their thresholds.
+- Moves passed in one fling play one after another, faster. More than three
+  at once snap. With reduced motion turned on, every move snaps.
+
+A panel opts in by passing its moves, as `[from, to, ms?]` in its own
+progress fractions, and reading the played progress instead of the scroll.
+Its shape maths is unchanged. The moves now are the morph in Figure 6/7 and
+the four moves of the métro story (stretch, lines, panels, map).
+
+The scroll room inside a move is now spent waiting, so stages can be
+tightened: each move needs only a short span of scroll to trigger it.

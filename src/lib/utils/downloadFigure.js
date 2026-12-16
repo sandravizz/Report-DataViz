@@ -1,18 +1,18 @@
 import { getChartSvgString } from "layerchart";
 
 // Matches the report's own type ramp and ink color so the exported PNG reads
-// like the on-screen figure, not a generic system-font screenshot.
+// like the on-screen figure, not a generic system-font screenshot. Figure
+// text renders in Satoshi on screen (main's face, paris-demo) and
+// base-content is main's ink #1F281D (see tailwind.css).
 const FONT_FAMILY = "Satoshi, sans-serif";
 const INK = "#1F281D";
-// Alpha matches the page's quiet-text value for this branch's ink, so the
-// exported source line is as legible as the one under the figure.
-// Computed to clear 4.5:1, not copied. See docs/type-rendering.md.
+// Alpha matches the page's quiet-text value for this ink (main's /70), so
+// the exported source line is as legible as the one under the figure.
+// See docs/type-rendering.md.
 const MUTED = "rgba(31, 40, 29, 0.7)";
 const RAIL_TRACK = "rgba(31, 40, 29, 0.1)";
-// The reserved accent (--color-accent). In the export it is spent on exactly
-// one thing, as on the page: the rule under the sandraviz.com wordmark.
-const ACCENT = "#0FFF95";
-const BACKGROUND = "#ffffff";
+// The page sets its figures on the report ground (base-200), so the PNG does too.
+const BACKGROUND = "#EFF1EF";
 // Tailwind's `tracking-wide`, which every caption-sized line on the page
 // carries: the figure eyebrow, the source line, the wordmark. Canvas2D
 // letterSpacing is recent (Chrome 99+, Safari 17.4+), so `withTracking` is a
@@ -25,11 +25,51 @@ function withTracking(ctx, on) {
   if ("letterSpacing" in ctx) ctx.letterSpacing = on ? TRACKING_WIDE : "0px";
 }
 
-// Extra canvas on every side, so labels that overflow the SVG's nominal
-// bounds survive the export — on screen they simply spill past the chart box,
-// but rasterized standalone they get hard-clipped at the viewBox edge.
-// Must stay smaller than `pad` below: charts composite at `pad -
-// CAPTURE_BLEED`, so a wider bleed pushes them off the canvas' left edge.
+// Fixed export resolution, not the screen's devicePixelRatio: a 2x PNG looks
+// sharp on the retina screen it was made on and soft everywhere it is likely
+// to go next (a slide, a doc, zoomed in a viewer). 4x of a ~700px figure is
+// ~2800px wide, well inside every browser's canvas limit.
+const EXPORT_SCALE = 4;
+
+// An SVG rasterized through `<img>` is sandboxed: it cannot reach the page's
+// web fonts, so the chart's axis and value labels silently fell back to the
+// system sans — a different, blurrier-looking face than the canvas-drawn
+// title above them. The fix is to hand the SVG its own copy of the face:
+// the same Fontshare stylesheet app.html loads, with each face's woff2
+// inlined as a data URI. Fetched once per page load, then reused.
+const FONT_CSS_URL = "https://api.fontshare.com/v2/css?f[]=satoshi@1,2&display=block";
+let embeddedFontCss;
+function getEmbeddedFontCss() {
+  embeddedFontCss ??= (async () => {
+    const css = await (await fetch(FONT_CSS_URL)).text();
+    // Fontshare serves one @font-face per style, each listing woff2, woff
+    // and ttf. Keep each block with its woff2 alone, inlined.
+    const blocks = css.match(/@font-face\s*{[^}]*}/g) ?? [];
+    const out = [];
+    for (const b of blocks) {
+      let src = b.match(/url\(['"]?([^'")]+\.woff2[^'")]*)['"]?\)/)?.[1];
+      if (!src) continue;
+      if (src.startsWith("//")) src = `https:${src}`;
+      const buf = await (await fetch(src)).arrayBuffer();
+      let bin = "";
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      out.push(b.replace(/src:[^;]*;/, `src: url(data:font/woff2;base64,${btoa(bin)}) format("woff2");`));
+    }
+    return out.join("\n");
+  })().catch(() => {
+    // Offline or blocked: export with the fallback face rather than not at all.
+    embeddedFontCss = undefined;
+    return "";
+  });
+  return embeddedFontCss;
+}
+
+// Extra canvas on every side so labels that overflow the SVG's nominal
+// bounds (invisible on the live page, hard-clipped when rasterized standalone)
+// survive the export — see docs/download-image-overflow-clip-bug.md.
 const CAPTURE_BLEED = 20;
 
 function wrapLines(ctx, text, maxWidth) {
@@ -50,42 +90,49 @@ function wrapLines(ctx, text, maxWidth) {
 }
 
 // Captures one chart's own `.lc-root-container` as a rasterized image with
-// CAPTURE_BLEED of margin. Returns null for a Canvas-only chart (none here) or
-// one whose SVG reports no usable dimensions at all; the caller skips those.
-async function captureChartBleed(root, scale) {
+// CAPTURE_BLEED of margin. Returns null for a Canvas-only chart (none here).
+async function captureChartBleed(root, pixelRatio, fontCss) {
   const svgStr = getChartSvgString(root);
   if (!svgStr) return null;
 
   const svg = new DOMParser().parseFromString(svgStr, "image/svg+xml").documentElement;
-
-  // Bleed math must use the viewBox, not width/height: those come from
-  // clientWidth/clientHeight and can drift from it when `.lc-root-container`
-  // sits inside extra wrapper markup (e.g. figure 2's legend row), which
-  // stretches every stroke and pattern to fit the mismatch.
-  //
-  // The fallback is not optional. LayerChart emits a viewBox only when it
-  // wraps several SVG layers; a single-layer chart serializes with
-  // width/height alone (layerchart/utils/download.js), those attributes being
-  // its coordinate space. Drop the fallback and every such figure exports blank.
+  if (fontCss) {
+    const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+    style.textContent = fontCss;
+    svg.insertBefore(style, svg.firstChild);
+  }
   const width = parseFloat(svg.getAttribute("width"));
   const height = parseFloat(svg.getAttribute("height"));
   const [vx, vy, vw, vh] = (svg.getAttribute("viewBox") ?? `0 0 ${width} ${height}`)
-    .split(/[\s,]+/)
+    .split(/\s+/)
     .map(Number);
-  if (![vx, vy, vw, vh].every(Number.isFinite)) return null;
 
+  // Bleed math must derive from the viewBox (the content's own coordinate
+  // space), not the width/height attributes: those come from the root
+  // element's clientWidth/clientHeight, which can drift from the viewBox on
+  // a figure whose `.lc-root-container` sits inside extra wrapper markup
+  // (e.g. a legend row) — sizing the output canvas off the mismatched
+  // attribute stretches every stroke/pattern to fit.
   const outWidth = vw + CAPTURE_BLEED * 2;
   const outHeight = vh + CAPTURE_BLEED * 2;
   svg.setAttribute(
     "viewBox",
-    `${vx - CAPTURE_BLEED} ${vy - CAPTURE_BLEED} ${outWidth} ${outHeight}`
+    `${vx - CAPTURE_BLEED} ${vy - CAPTURE_BLEED} ${vw + CAPTURE_BLEED * 2} ${vh + CAPTURE_BLEED * 2}`
   );
   // Rasterize straight at export resolution: width/height carry the retina
   // multiple while the viewBox stays in CSS units, so all of user space
   // (strokes and `patternUnits="userSpaceOnUse"` hatch tiles alike) scales
   // uniformly and the `<img>` needs no resampling on the way to the canvas.
-  svg.setAttribute("width", String(Math.round(outWidth * scale)));
-  svg.setAttribute("height", String(Math.round(outHeight * scale)));
+  //
+  // This replaces an earlier 1:1 load + createImageBitmap resize, which was
+  // adopted back when stretching width/height past the viewBox tiled the
+  // projection hatch far denser than intended. That density was caused by a
+  // missing viewBox, not by the stretch: a single-layer chart serializes with
+  // width/height alone, so without the reconstruction above its content sat
+  // at 1:1 in the corner of an oversized canvas. The reconstruction is in
+  // place, so the stretch is safe.
+  svg.setAttribute("width", String(Math.round(outWidth * pixelRatio)));
+  svg.setAttribute("height", String(Math.round(outHeight * pixelRatio)));
 
   const blob = new Blob([new XMLSerializer().serializeToString(svg)], {
     type: "image/svg+xml;charset=utf-8",
@@ -95,9 +142,7 @@ async function captureChartBleed(root, scale) {
   try {
     await new Promise((resolve, reject) => {
       img.onload = resolve;
-      // `onerror` hands back an Event, not an Error, which surfaces as an
-      // unreadable rejection further up — throw something legible instead.
-      img.onerror = () => reject(new Error("Chart SVG could not be rasterized"));
+      img.onerror = reject;
       img.src = url;
     });
   } catch (error) {
@@ -114,34 +159,34 @@ async function captureChartBleed(root, scale) {
   // no bleed. Firefox and Safari decode correctly, so the bug reads as
   // Chrome-only.
   //
-  // Returned width/height are CSS units; the caller composites onto a context
-  // already scaled by `exportScale`. `url` stays live until the caller has
-  // drawn: revoking it can let the browser evict the decoded frame out from
-  // under a later `drawImage`.
+  // Returned width/height are CSS units; the caller draws the `<img>` at its
+  // own (already export-scaled) pixel size. `url` stays live until the caller has drawn:
+  // revoking it can let the browser evict the decoded frame out from under a
+  // later `drawImage`.
   return { img, url, width: outWidth, height: outHeight };
 }
 
 // Composites a figure's chart(s) with the report's title/subtitle/source/
 // wordmark text into one downloadable PNG. Chart roots are auto-discovered
 // via LayerChart's `.lc-root-container` marker and redrawn at their original
-// relative position, so this works unmodified for a single chart, a stacked
-// double panel, or a line-multiples grid alike.
+// relative position, so this works unmodified for a single chart and the
+// stacked double panel alike.
 export async function downloadFigureImage({
   figureEl,
   number,
   progress,
   title,
   subtitle,
+  legend,
   source,
-  legendItems,
   filename,
 }) {
-  // Floored at 2 rather than tracking devicePixelRatio: the file outlives the
-  // screen it was made on, so it stays retina-sharp off a 1x display too.
-  const exportScale = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+  const dpr = EXPORT_SCALE;
+  const fontCssPromise = getEmbeddedFontCss();
   await Promise.all([
     document.fonts.load(`500 16px "Satoshi"`),
     document.fonts.load(`400 16px "Satoshi"`),
+    document.fonts.load(`300 16px "Satoshi"`),
   ]);
 
   const chartRoots = Array.from(figureEl.querySelectorAll(".lc-root-container"));
@@ -157,13 +202,33 @@ export async function downloadFigureImage({
       height: rect.height,
     };
   });
-  const unionLeft = Math.min(...placements.map((p) => p.x));
-  const unionTop = Math.min(...placements.map((p) => p.y));
-  const unionBottom = Math.max(...placements.map((p) => p.y + p.height));
+  // Text the page sets in HTML between the charts — a composite figure's
+  // panel names (DoubleChartPanel marks them `data-export-label`) — drawn
+  // at its on-screen position with its on-screen type.
+  // A hidden label (grouped bar panels write their names inside the plot,
+  // where the SVG export already carries them) is skipped.
+  const labels = Array.from(figureEl.querySelectorAll("[data-export-label]")).filter((el) => el.getClientRects().length > 0).map((el) => {
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return {
+      text: el.textContent.trim(),
+      x: rect.left - containerRect.left,
+      y: rect.top - containerRect.top,
+      height: rect.height,
+      font: `${style.fontWeight} ${style.fontSize} ${FONT_FAMILY}`,
+      lineHeight: parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.4,
+      fontSize: parseFloat(style.fontSize),
+    };
+  });
+  const blocks = [...placements, ...labels];
+  const unionLeft = Math.min(...blocks.map((p) => p.x));
+  const unionTop = Math.min(...blocks.map((p) => p.y));
+  const unionBottom = Math.max(...blocks.map((p) => p.y + p.height));
   const unionHeight = unionBottom - unionTop;
 
+  const fontCss = await fontCssPromise;
   const captures = await Promise.all(
-    chartRoots.map((root) => captureChartBleed(root, exportScale))
+    chartRoots.map((root) => captureChartBleed(root, dpr, fontCss))
   );
 
   const pad = 28;
@@ -178,57 +243,17 @@ export async function downloadFigureImage({
   // page (FigureFooter.svelte), the one caption size that is not `text-xs`.
   const footerSize = 11;
   const wordmarkSize = 11;
-  // Legend metrics, matching LineChartPanel's `text-xs` row: a 10px dot, a
-  // 6px gap to its label, and 14px between items.
-  const legendSize = 12;
-  const legendDotSize = 10;
-  const legendDotGap = 6;
-  const legendItemGap = 14;
-  // Air around the plot, standing in for the page's mb-20/mt-20 between the
-  // subtitle, the chart and the footer.
-  //
-  // CAPTURE_BLEED is added on top rather than being decoration: the chart is
-  // composited with that much transparent margin on every side, so a bare 24
-  // above and 20 below left about 4px and 0px of real air — which is why the
-  // title and the source both sat right against the image.
-  const chartGap = 56 + CAPTURE_BLEED;
-  // The page's rule is decoration-2; the export goes one thicker because the
-  // accent is only 1.3:1 on white, and a 2px mint line under 12px grey text
-  // vanishes once the PNG is scaled down in a viewer or a slide.
-  const wordmarkRule = 3;
-  const wordmarkRuleOffset = 3;
   const textWidth = containerRect.width;
 
-  // The output canvas doubles as the measuring surface, so it stays unsized
-  // until the wrapped line counts give it a height. Sizing a canvas resets
-  // every context property, hence all drawing state is set after that point.
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-
-  ctx.font = `500 ${titleSize}px ${FONT_FAMILY}`;
-  const titleLines = title ? wrapLines(ctx, title, textWidth) : [];
-  ctx.font = `400 ${subtitleSize}px ${FONT_FAMILY}`;
-  const subtitleLines = subtitle ? wrapLines(ctx, subtitle, textWidth) : [];
-  ctx.font = `400 ${footerSize}px ${FONT_FAMILY}`;
-  withTracking(ctx, true);
-  const sourceLines = source ? wrapLines(ctx, source, textWidth) : [];
-  withTracking(ctx, false);
-
-  // A figure's legend (LineChartPanel's `pair.legendItems` row) is plain DOM
-  // sitting above `.lc-root-container`, not part of any chart SVG, so
-  // getChartSvgString never sees it — without this it is simply missing from
-  // the export. Redrawn here from the same {label, color} entries the page
-  // renders, wrapped into rows like the on-screen flex row does.
-  ctx.font = `400 ${legendSize}px ${FONT_FAMILY}`;
-  const legendRows = [];
-  for (const item of legendItems ?? []) {
-    if (!item?.label) continue;
-    const width = legendDotSize + legendDotGap + ctx.measureText(item.label).width;
-    const row = legendRows[legendRows.length - 1];
-    const rowWidth = row?.reduce((sum, it) => sum + it.width + legendItemGap, 0) ?? 0;
-    if (row && rowWidth + width <= textWidth) row.push({ ...item, width });
-    else legendRows.push([{ ...item, width }]);
-  }
+  const measure = document.createElement("canvas").getContext("2d");
+  measure.font = `500 ${titleSize}px ${FONT_FAMILY}`;
+  const titleLines = wrapLines(measure, title, textWidth);
+  measure.font = `400 ${subtitleSize}px ${FONT_FAMILY}`;
+  const subtitleLines = subtitle ? wrapLines(measure, subtitle, textWidth) : [];
+  measure.font = `400 ${footerSize}px ${FONT_FAMILY}`;
+  withTracking(measure, true);
+  const sourceLines = source ? wrapLines(measure, source, textWidth) : [];
+  withTracking(measure, false);
 
   const numberLineHeight = numberSize * 1.4;
   const titleLineHeight = titleSize * 1.3;
@@ -236,15 +261,30 @@ export async function downloadFigureImage({
   // `leading-snug` (1.375) — the class on the source <span>, not the 1.5 that
   // was standing in for it. Only shows on a source long enough to wrap.
   const footerLineHeight = footerSize * 1.375;
-  const legendLineHeight = legendSize * 1.6;
-  // Sits in the air under the subtitle, the same place the on-page legend is
-  // absolutely positioned into.
-  const legendBlockHeight = legendRows.length ? 14 + legendRows.length * legendLineHeight : 0;
 
   // Mirrors the on-page reading-progress rail (ChartDisplay.svelte), which
   // sits above the title — the export used to start at the title, cropping
   // the figure number and progress bar shown on screen.
   const numberBlockHeight = number ? numberLineHeight + 12 + railHeight + 16 : 0;
+
+  // The figure's legend (`legend`: [{ label, color }]), one row under the
+  // subtitle as on the page: 10px dots, text-xs light labels.
+  const legendSize = 12;
+  const legendLineHeight = legendSize * 1.4;
+  // The scale switch on the legend row (DoubleChartPanel marks it
+  // `data-export-scale`): both states named, the active one on its soft
+  // fill, read off the live buttons so the PNG shows the scale on screen.
+  const scaleButtons = Array.from(
+    figureEl.querySelectorAll("[data-export-scale] button")
+  ).map((el) => ({
+    text: el.textContent.trim(),
+    active: el.getAttribute("aria-pressed") === "true",
+  }));
+  const scaleButtonHeight = 20;
+  const legendRowHeight = scaleButtons.length
+    ? Math.max(legendLineHeight, scaleButtonHeight)
+    : legendLineHeight;
+  const legendBlockHeight = legend?.length || scaleButtons.length ? 14 + legendRowHeight : 0;
 
   const headerHeight =
     pad +
@@ -252,22 +292,17 @@ export async function downloadFigureImage({
     titleLines.length * titleLineHeight +
     (subtitleLines.length ? 10 + subtitleLines.length * subtitleLineHeight : 0) +
     legendBlockHeight +
-    chartGap;
-  const footerHeight =
-    chartGap +
-    sourceLines.length * footerLineHeight +
-    8 +
-    wordmarkSize * 1.4 +
-    wordmarkRuleOffset +
-    wordmarkRule +
-    pad;
+    24;
+  const footerHeight = 20 + sourceLines.length * footerLineHeight + 8 + wordmarkSize * 1.4 + pad;
 
   const cssWidth = pad * 2 + textWidth;
   const cssHeight = headerHeight + unionHeight + footerHeight;
 
-  canvas.width = Math.round(cssWidth * exportScale);
-  canvas.height = Math.round(cssHeight * exportScale);
-  ctx.scale(exportScale, exportScale);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(cssHeight * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
 
   ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, cssWidth, cssHeight);
@@ -311,24 +346,48 @@ export async function downloadFigureImage({
     }
   }
 
-  if (legendRows.length) {
+  if (legend?.length || scaleButtons.length) {
     y += 14;
-    ctx.font = `400 ${legendSize}px ${FONT_FAMILY}`;
-    for (const row of legendRows) {
-      let x = pad;
-      for (const item of row) {
-        ctx.fillStyle = item.color ?? INK;
-        ctx.beginPath();
-        // textBaseline is "top", so the dot is centred against the label's
-        // own middle rather than against the line box.
-        ctx.arc(x + legendDotSize / 2, y + legendSize * 0.55, legendDotSize / 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = INK;
-        ctx.fillText(item.label, x + legendDotSize + legendDotGap, y);
-        x += item.width + legendItemGap;
-      }
-      y += legendLineHeight;
+    let lx = pad;
+    ctx.font = `300 ${legendSize}px ${FONT_FAMILY}`;
+    for (const item of legend ?? []) {
+      ctx.fillStyle = item.color;
+      ctx.beginPath();
+      ctx.arc(lx + 5, y + legendRowHeight / 2, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = INK;
+      ctx.fillText(item.label, lx + 16, y + (legendRowHeight - legendSize) / 2);
+      lx += 16 + ctx.measureText(item.label).width + 16;
     }
+
+    // Right-aligned like the page: h-5 px-1.5 buttons, 2px apart, 4px
+    // corners; active = ink at 6% fill + full ink, the other at 55% ink.
+    const buttonPadX = 6;
+    const buttonGap = 2;
+    const widths = scaleButtons.map((b) => ctx.measureText(b.text).width + buttonPadX * 2);
+    let bx = pad + textWidth - widths.reduce((a, w) => a + w, 0) - buttonGap * (widths.length - 1);
+    const by = y + (legendRowHeight - scaleButtonHeight) / 2;
+    scaleButtons.forEach((b, k) => {
+      if (b.active) {
+        ctx.fillStyle = "rgba(31, 40, 29, 0.06)";
+        ctx.beginPath();
+        ctx.roundRect(bx, by, widths[k], scaleButtonHeight, 4);
+        ctx.fill();
+      }
+      ctx.fillStyle = b.active ? INK : "rgba(31, 40, 29, 0.55)";
+      ctx.fillText(b.text, bx + buttonPadX, by + (scaleButtonHeight - legendSize) / 2);
+      bx += widths[k] + buttonGap;
+    });
+  }
+
+  ctx.fillStyle = INK;
+  for (const label of labels) {
+    ctx.font = label.font;
+    ctx.fillText(
+      label.text,
+      pad + (label.x - unionLeft),
+      headerHeight + (label.y - unionTop) + (label.lineHeight - label.fontSize) / 2
+    );
   }
 
   for (let i = 0; i < placements.length; i++) {
@@ -337,12 +396,25 @@ export async function downloadFigureImage({
     const p = placements[i];
     const drawX = pad + (p.x - unionLeft) - CAPTURE_BLEED;
     const drawY = headerHeight + (p.y - unionTop) - CAPTURE_BLEED;
-    ctx.drawImage(capture.img, drawX, drawY, capture.width, capture.height);
+    // Drawn 1:1 in device pixels on a whole-pixel origin. getBoundingClientRect
+    // positions are fractional, and a half-pixel offset (or a size off by the
+    // rounding in captureChartBleed) makes drawImage resample the whole chart,
+    // which softens every line and label in it.
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(
+      capture.img,
+      Math.round(drawX * dpr),
+      Math.round(drawY * dpr),
+      capture.img.width,
+      capture.img.height
+    );
+    ctx.restore();
     // Safe now: drawImage is synchronous, so the frame is already committed.
     URL.revokeObjectURL(capture.url);
   }
 
-  let fy = headerHeight + unionHeight + chartGap;
+  let fy = headerHeight + unionHeight + 20;
   ctx.fillStyle = MUTED;
   ctx.font = `400 ${footerSize}px ${FONT_FAMILY}`;
   withTracking(ctx, true);
@@ -356,29 +428,11 @@ export async function downloadFigureImage({
   // figure's furniture sits at one weight.
   ctx.fillStyle = MUTED;
   ctx.font = `400 ${wordmarkSize}px ${FONT_FAMILY}`;
-  // Left ON through any measureText below: an accent rule has to span the
-  // tracked width, or it stops short of the word it underlines.
   withTracking(ctx, true);
-  const wordmark = "sandraviz.com";
-  ctx.fillText(wordmark, pad, fy);
-  // Canvas text has no text-decoration, so the accent rule the page draws
-  // under the wordmark has to be a filled rect. Baseline is approximated at
-  // 0.8em below the "top" baseline rather than read off TextMetrics, whose
-  // actualBoundingBox* fields are unreliable for webfonts across browsers.
-  ctx.fillStyle = ACCENT;
-  ctx.fillRect(
-    pad,
-    fy + wordmarkSize * 0.8 + wordmarkRuleOffset,
-    ctx.measureText(wordmark).width,
-    wordmarkRule
-  );
+  ctx.fillText("sandraviz.com", pad, fy);
   withTracking(ctx, false);
 
-  // toBlob yields null rather than throwing when encoding fails; without this
-  // the failure surfaces as a confusing error inside createObjectURL.
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("Figure canvas could not be encoded as PNG");
-
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

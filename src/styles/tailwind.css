@@ -7,45 +7,12 @@
   themes: globaljustice --default;
 }
 
-/* Palette "Spring & Grey".
-   The rule: COLOR MEANS SOMETHING. Anything the reader is not meant to look at
-   is a grey, and every one of those greys comes from a single ramp so "not
-   important" reads as one visual class. The ramp is not neutral — it carries a
-   trace of hue 103, the ink's own hue, at 7-8% saturation, which is what keeps
-   it reading as part of this palette rather than a generic grey.
-
-   #F4F6F4 is the chapter ground, with #EFF1EF/#E6E9E5 as its darker tints.
-   (It replaced an ivory #FFFFF2 taken from the source palette: next to the
-   white figure surface that ivory read as yellow rather than as a quiet
-   ground.) #1F281D does duty as body ink, 13.4:1 on the chapter ground. It is
-   a green, so the ink and the accent stay in one hue family and the accent
-   never reads as a foreign object on the page — but it is a green you are not
-   meant to notice.
-
-   It was #103900, and that was too green to read as ink. At OKLCH chroma
-   0.095 (HSL: fully saturated) the running text announced its hue before it
-   announced its words — the page read as green text rather than as black text
-   on a green-grey palette. #1F281D holds the same OKLCH hue, 138.7°, and cuts
-   the chroma to 0.024 with the lightness down one step. At body size it reads
-   as a near-black; the hue only surfaces in a large heading, which is where a
-   trace of it is wanted. Contrast goes UP, not down: 12.0:1 → 14.0:1 on
-   base-100, 11.5:1 → 13.4:1 on the base-200 chapter ground.
-
-   The house rule against pure #000000 on a tinted ground still applies, and
-   this is how it is kept: near-black, but carrying the accent's hue rather
-   than nothing at all. See docs/house-style.md.
-
-   #0FFF95 is `accent` and is RESERVED. It is spent only on things that point:
-   credits and social links over the cover photo, and the underline in running
-   text and on hovered navigation. It is 1.3:1 on white, so it can never be
-   small text on a light ground or a thin rule on its own — and it is
-   deliberately absent from src/lib/colors.js so no chart series can pick it
-   up. The chart greys live there; this file only carries the UI theme.
-
-   daisyUI's secondary/info/error slots mirror colors.js's three series tones
-   (middle / positive / negative) rather than holding hues of their own. No
-   component currently uses them — they are kept in step so that the day one
-   does, it cannot introduce a fourth colour to the report. */
+/* GLOBAL JUSTICE PROJECT — main's theme, carried over unchanged
+   (ported back from paris-demo to main, 2026-12-16; main's full palette notes are in docs/house-style.md): Satoshi on the pale green-grey ground, ink
+   #1F281D (hue 109, warm-ish near-black, never #000), spring green
+   #0FFF95 as the reserved accent. The accent is 1.3:1 on the light ground,
+   so it only appears on the dark cover / chapter openers and as rules —
+   never as text, never as a chart series. */
 @plugin "daisyui/theme" {
   name: 'globaljustice';
   default: true;
@@ -75,27 +42,30 @@
 }
 
 @theme {
+  /* Satoshi everywhere, as on main. `font-serif` is kept as a token (the
+     structure from carta-demo uses it for the big display lines) but points
+     at Satoshi too; those lines are set bold, main's heading weight. */
   --font-sans: 'Satoshi', sans-serif;
   --font-display: 'Satoshi', sans-serif;
+  --font-serif: 'Satoshi', sans-serif;
+  /* The dark ground of the cover and chapter openers: main's ink. */
+  --color-night: #1F281D;
 
-  /* Deliberately NOT Tailwind's stock 1024px. The whole scrolly system keys
-     off `lg` — chart position, description column, chapter rail, the mobile
-     "Interpretation" button — so this one number decides where the
-     side-by-side desktop layout takes over from the stacked tablet one.
-     Desktop is built from two fixed offsets (ChartDisplay `left-[40%] w-200`,
-     DescriptionColumn `left-[calc(40%+464px)] right-16`), leaving the
-     description whatever remains: 0.60 × viewport − 576px. That collapses
-     below ~1400px (192px of text at 1280, 84px at 1100) while the 800px chart
-     never shrinks, sliding left until it sits under the chapter rail. Making
-     the chart elastic was tried and spoils the wide-desktop composition, so
-     tablet stays in charge until there is genuinely room.
-
-     The anchor is a PERCENTAGE but the chart width is FIXED, so the left
-     gutter (0.40 × viewport − 400px) grows with the screen while the right one
-     stays put at right-16. The composition is therefore balanced around
-     ~1400–1500px and drifts left-heavy on very wide monitors; the left gutter
-     is also where the chapter rail lives, so some extra air there is wanted. */
-  --breakpoint-lg: 1400px;
+  /* The whole scrolly system is keyed to `lg` — chart position, description
+     column, chapter rail, the mobile "Interpretation" modal button — so this
+     one number decides where the side-by-side desktop layout takes over from
+     the stacked tablet one. It is deliberately NOT Tailwind's stock 1024px.
+     The desktop layout itself is the symmetric set of variables in :root
+     below; 1400px is where both side columns first get a readable width.
+     Nothing else in the project uses lg except Header's nav gap; layerchart
+     ships no responsive classes, so it is unaffected.
+     IN REM, NOT PX: Tailwind v4 orders the breakpoint variants by value and
+     cannot compare px against the stock rem breakpoints (sm 40rem, md
+     48rem), so `1400px` put lg: rules BEFORE sm:/md: in the CSS and every
+     `md:x lg:y` pair resolved to the md value on desktop (the compact
+     header logo stayed at sm:h-11, figure titles at md:text-lg). 87.5rem is
+     the same 1400px at the default 16px root. */
+  --breakpoint-lg: 87.5rem;
 }
 
 /* LayerChart's Axis gives every label a 2px halo stroke by default
@@ -118,20 +88,80 @@
   }
 }
 
-/* Accent underline for a marked phrase in running text. A real underline, not
+/* THE DESKTOP (lg+) SCROLLY LAYOUT, SYMMETRIC (2026-09-29). Three columns
+   around the viewport's centre line:
+
+     [ chapter rail ] ←gap→ [    pinned figure    ] ←gap→ [ description ]
+        --rail-w                  --fig-w                    --side-w
+
+   The figure is CENTRED and capped at 760px (640px at 1400). Both gaps are
+   the same --side-gap (88px), so the white space either side of the figure
+   is equal. The description column (DescriptionColumn) is --side-w: what the
+   viewport leaves (less a 24px edge margin) up to 20rem. The chapter rail
+   (ChapterRail) is 2.5rem narrower than that (--rail-w) — it is quieter
+   and needs less measure. The description hugs the figure; the rail is
+   pinned to the window edge under the header logo, so on wide screens the
+   left gap grows beyond --side-gap.
+
+   At 1400: figure 640, description 268, rail 228.
+   At 1920: figure 760, description 320, rail 280.
+
+   (2026-09-29: the gaps were 48px, with the rail's extra 40px giving the
+   left side 88px and the right only 48. Sandra liked the left and wanted the
+   right to match, taking the width from the figure.)
+
+   MORE ROOM FOR THE FIGURE (paris-demo, Sandra 2026-11-14: "this project
+   needs much more visualization space"): the figure now takes what the two
+   side columns can spare — up to 1100px — and both gaps are 40px.
+   At 1400: figure 820, description 210, rail 186.
+   At 1470: figure 890, description 210, rail 186.
+   At 1920: figure 1100, description 320, rail 280.
+   (Before: 640 / 710 / 760 wide, gaps 88px.)
+
+   THE WHOLE WIDTH (same day, after the index studies, option E): the
+   chapter rail is gone from the left — the place is one line in the header
+   (ChapterRail.svelte) — so there are TWO columns now, centred as a pair:
+
+     ←40→ [        pinned figure        ] ←40→ [ description 16rem ] ←40→
+
+   The figure takes everything the description leaves, up to 1280px.
+   At 1400: figure 1024. At 1470: figure 1094. At 1920: figure 1280.
+   Everything above about the rail and the symmetric layout is history.
+
+   Used only by lg: classes, so the values below lg are never read. vw rather
+   than %: the rail is position:fixed and the others live in full-width
+   sticky boxes, and vw gives all three the same centre line. */
+:root {
+  --side-gap: 40px;
+  --fig-w: min(1280px, 100vw - 3 * var(--side-gap) - var(--desc-w));
+  /* Left edge of the figure: the pair (figure, gap, description) centred. */
+  --fig-left: max(var(--side-gap), (100vw - var(--fig-w) - var(--side-gap) - var(--desc-w)) / 2);
+  /* (2026-11-14: 40px clear, not 64 — the column is narrower now and needs
+     the measure more than the margin.)
+     The description's own width: like --side-w but keeping 64px clear of the
+     window's right edge instead of 24px (2026-10-27: at ~1470 the copy ran to
+     within 24px of the edge and felt jammed). Only bites below ~1700; on
+     wider screens the 20rem cap wins and nothing changes. The rail keeps
+     --side-w, so it is untouched. */
+  --desc-w: 16rem;
+  /* No --rail-left: the rail is pinned to the window edge under the logo
+     (left-6 in ChapterRail), not to the figure. */
+  --desc-left: calc(var(--fig-left) + var(--fig-w) + var(--side-gap));
+}
+
+/* Accent underline for a marked phrase in running text, as on main: a solid
+   spring-green rule under text that keeps its own ink. A real underline, not
    a highlighter band. It stays a `mark` for semantics, with the browser's
    default yellow ground stripped.
 
-   The geometry is the landing page's: a flat 2px rule 4px under the baseline,
-   the same as `decoration-2 underline-offset-4` on the cover credits, so the
-   two underlines read as one device at both sizes. Both numbers are absolute
-   rather than em-based on purpose — an em thickness grows with the 20px body
-   copy and turns the quiet rule into a bar.
+   A flat 2px rule 4px under the baseline, both absolute rather than em-based
+   on purpose: an em thickness grows with the 18px body copy and turns the
+   quiet rule into a bar.
 
    `skip-ink` stays at its `auto` default: a long marked phrase in running text
    is full of descenders, and a rule ploughing through every g and p has to sit
-   far below the baseline to clear them, which is what made it read as detached
-   from its words. Letting it break around them lets it sit close. */
+   far below the baseline to clear them, which is what makes it read as
+   detached from its words. Letting it break around them lets it sit close. */
 @layer components {
   mark.accent-mark {
     background: none;
@@ -165,5 +195,71 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Keyboard focus, report-wide. There was no `:focus-visible` rule anywhere in
+   the project, so every control fell back to the UA outline — which on the
+   cover photo is effectively invisible, and which daisyUI only styles for
+   `.btn` (the PNG and Interpretation buttons). The bare controls — the chapter
+   rail's dots, the header's dropdown triggers, the TOC links, the cover's
+   credit links, the footer links — had nothing.
+
+   The accent is the right ink for it: it is already the report's "this points
+   at something" colour in spirit, but main's spring green is 1.3:1 on the
+   light ground, so the ring uses the secondary violet #705DC8 instead
+   (~4.9:1 on #EFF1EF, above the 3:1 a focus indicator needs).
+
+   `:focus-visible`, never `:focus` — a plain `:focus` rule would ring the
+   buttons on every mouse click too. The outline is drawn OUTSIDE the box with
+   an offset so it never reflows a row; the chapter rail in particular is a
+   geometry the hover behaviour depends on (see ChapterRail.svelte's note on
+   the shiver loop), and an outline cannot shift it the way a border would. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Jump TARGETS, not controls: `<main id="top" tabindex="-1">` takes focus
+     when the skip link or the header logo (#top) sends the reader there, and
+     browsers treat that programmatic focus as focus-visible — so the whole
+     report got a red outline whose bottom edge showed as a red rule above
+     the footer. Nothing with tabindex="-1" is in the tab order, so it never
+     needs the ring. */
+  [tabindex="-1"]:focus,
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+}
+
+/* Reduced motion. The report is built out of movement — 500ms figure
+   crossfades, the rail's fades, and `scroll-smooth` on <html> — and none of
+   it was gated.
+
+   These are CSS `transition`s, so collapsing transition-duration lands them
+   on their FINISHED state instantly rather than freezing them midway: the
+   reader gets the finished state, just without the animation. That is the
+   whole reason this can be done in CSS rather than threading a flag through
+   every panel.
+
+   Scroll-driven PINNING is deliberately untouched. It is layout, not
+   animation — the figure is sticky and the reader's own scroll moves it, so
+   there is nothing here that moves on its own. Reduced motion means "don't
+   animate at me", not "take the report apart". */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 }

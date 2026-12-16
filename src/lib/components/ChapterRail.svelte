@@ -1,94 +1,121 @@
 <script>
-  import { fade } from "svelte/transition";
-
-  // Dot rail, shared by all report branches: one dot per chapter, hover
-  // reveals the titles. Desktop only (lg+), and in the LEFT gutter — the right
-  // side belongs to the description column, where the dots overlapped text.
-  // Charts get NO dot of their own; that would read as a chapter and flatten
-  // the hierarchy. They show only inside the hover panel, indented under their
-  // chapter (as +page.svelte nests them in `section.charts`).
+  // THE PLACE LINE (paris-demo, Sandra 2026-11-14, "option E" of the index
+  // studies): the rail described below is GONE from the left side, so the
+  // pinned figure can use the page's whole width. What is left of it is one
+  // line beside the Index button: the current chapter › the current
+  // sub-chapter. No figure in it (the figure names itself right below) and
+  // no list: the Index sheet lists every chapter and sub-chapter. Each of
+  // the two names jumps to its own start. All the scroll logic below is the
+  // rail's, unchanged; the notes on the rail's look are history.
+  //
+  // CHAPTER RAIL (2026-09-29). The Index sheet in the header is the report's
+  // outline (chapters and sub-chapters). This rail is its complement: it is
+  // ALWAYS open on the CURRENT chapter — its title, every sub-chapter in it,
+  // and every figure with its full title — so wherever the reader is, the
+  // figures around them are one click away. Scroll into another chapter
+  // (either direction) and the rail swaps to that chapter.
+  //
+  // Nothing is revealed on hover any more, so there is no expand/collapse
+  // and none of the hover-shiver machinery the old dot rail needed.
+  //
+  // Desktop only (lg+): the LEFT side column of the symmetric layout —
+  // same width (--side-w) and same gap from the centred figure as the
+  // description column on the right. Geometry lives in styles/tailwind.css.
+  // The rail is 2.5rem narrower than the description (--rail-w). Its text is
+  // pinned to the WINDOW EDGE 24px in — the header's px-6, so it lines up
+  // under the header logo — not to the figure. (The nav itself sits at left-3
+  // with px-3 of its own, so the hover block has room either side of the
+  // text inside the nav's scroll clip.) It is not tied to the figure: it is surrounding information,
+  // and should read as page furniture rather than sit beside the chart. On
+  // wide screens that opens more white space between rail and figure than
+  // --side-gap; at 1400 the figure still starts ~130px clear of it.
+  //
+  // NO RED: dots and labels are ink. The CURRENT place is marked DISCREETLY
+  // — /85 ink against the rest at /55, and a figure's dot filled in a light
+  // grey (/38) at the same size as the others. No bold, no black, no size
+  // jump: a heavy marker pulled the eye off the figure and the description
+  // (2026-09-29). /55 is the lowest step that clears 4.5:1 on white.
+  // Hover: the shared gliding block (lib/hoverGlide.svelte.js), the same as
+  // the Index sheet, in place of the old 1px underline. Text goes to /90 and
+  // a figure's dot shrinks to a /55 point.
+  //
+  // `sections` is the chapter list from +page.svelte:
+  // `{ id, title, subchapters: [{ id, title, charts, allCharts }] }` —
+  // allCharts is every figure in the sub-chapter, including those after a
+  // heading-less passage, so the rail lists them under the one sub-chapter.
   let { sections = [] } = $props();
 
-  const FADE_MS = 120;
-  // Release the width only once the fading labels are really gone — a 120ms
-  // fade ends a frame or two later. Any less slack and the box drops to
-  // max-content with wide labels still in it: they stop wrapping, two-line
-  // rows collapse to one, and the dots hop before settling.
-  const WIDTH_HOLD_MS = FADE_MS + 80;
-  // How far down the cover the reader has to be before the rail fades in, as a
-  // fraction of the viewport. A fixed 80px lit the rail while the whole cover
-  // was still on screen, so the dots read as part of the title page. Just over
-  // half a screen holds them back until the cover is genuinely on its way out
-  // and the first chapter is rising into view. A fraction, not pixels, so it
-  // lands at the same point on a laptop and a tall monitor.
-  const LANDING_LEAD_VH = 0.55;
+  // Every sub-chapter, flattened, with the index of its chapter.
+  const subs = $derived(
+    sections.flatMap((section, i) => section.subchapters.map((sub) => ({ id: sub.id, chapter: i })))
+  );
 
-  let activeIndex = $state(0);
-  let expanded = $state(false);
-  // Open geometry, held across the close so only ONE layout change happens:
-  // the labels leaving. Paint (bg + shadow) still follows `expanded`.
-  let boxOpen = $state(false);
-  let closeTimer;
+  let activeSubId = $state(null);
+  const chapterIndex = $derived(subs.find((s) => s.id === activeSubId)?.chapter ?? 0);
+  const chapter = $derived(sections[chapterIndex]);
+
   let showRail = $state(false);
-  // The panel overlaps the chart's y-axis labels, so it can't be transparent —
-  // it matches whatever is behind it: base-100 grey over a chapter, flat white
-  // over a pinned figure.
-  let overChart = $state(false);
-  // "<chapter id>:<step>" of the pinned figure, or null between figures. Read
-  // off ScrollySection's anchors rather than redoing its progress maths.
+  let nav = $state(null);
+  // Id of the pinned figure's anchor (`<sub-chapter id>-chart-<step>`), or
+  // null between figures. Read off ScrollySection's anchors rather than
+  // redoing its progress maths.
   let activeChart = $state(null);
 
-  function openPanel() {
-    clearTimeout(closeTimer);
-    expanded = true;
-    boxOpen = true;
-  }
-
-  function closePanel() {
-    clearTimeout(closeTimer);
-    expanded = false;
-    closeTimer = setTimeout(() => (boxOpen = false), WIDTH_HOLD_MS);
-  }
-
-  // Everything the rail shows comes from live getBoundingClientRect() reads on
-  // each scroll tick — nothing is cached up front, so no position goes stale.
+  // Everything the rail shows is derived from one scroll tick of live
+  // getBoundingClientRect() reads — nothing cached, so nothing goes stale.
   $effect(() => {
-    const chapterEls = sections.map((s) => document.getElementById(s.id));
-    const firstEl = chapterEls[0];
-    const footerEl = document.querySelector("footer");
+    const firstEl = document.getElementById(sections[0]?.id);
+    // The rail leaves where the report's content ends: the closing screen
+    // ([data-report-end], +page.svelte) when there is one, else the footer.
+    const footerEl = document.querySelector("[data-report-end]") ?? document.querySelector("footer");
+    // Each sub-chapter's whole text block (the heading's data-surface
+    // ancestor), not the heading: the block's top is where the reader
+    // leaves the previous figure run and enters this sub-chapter.
+    const subBlocks = subs.map((s) => {
+      const heading = document.getElementById(s.id);
+      return { id: s.id, el: heading?.closest("[data-surface]") ?? heading };
+    });
     if (!firstEl || !footerEl) return;
 
     function update() {
       const mid = window.innerHeight / 2;
 
-      // Visible from the moment the reader leaves the cover until the footer
-      // reaches the rail's own line — testing against the viewport bottom
-      // instead blanks the rail for the whole last figure, which is pinned
-      // against the footer.
-      // The cover is one screen tall and chapter 1 follows it directly, so
-      // chapter 1's top starts at innerHeight and counts down as you scroll:
-      // subtracting the lead lights the rail after that much scrolling, not
-      // after a whole screen of it (waiting for top <= 0 kept the dots hidden
-      // through the entire cover).
-      const pastLanding =
-        firstEl.getBoundingClientRect().top <=
-        window.innerHeight * (1 - LANDING_LEAD_VH);
-      const beforeFooter = footerEl.getBoundingClientRect().top > mid;
-      showRail = pastLanding && beforeFooter;
-      if (!showRail && expanded) closePanel();
-
-      // Which surface sits behind the rail's vertical midpoint.
-      overChart = Array.from(document.querySelectorAll("[data-scrolly]")).some(
-        (el) => {
+      // Shown only while the reader is IN the report, and both edges are
+      // live, so scrolling back brings it back.
+      // In: once chapter 1's top has climbed to 40% of the screen height.
+      // (Mid-screen read as too soon, a quarter as a little too late.)
+      // Out: the MIRROR of in (2026-09-30) — once the ending screen's top
+      // has climbed to 60% of the screen height, i.e. the ending fills the
+      // bottom 40%, just as the report fills the bottom 60% when the rail
+      // arrives. Scrolling back up past that line brings it back, the way
+      // scrolling up to the cover takes it away. (It used to leave the
+      // moment the ending's top edge entered the window, earlier than the
+      // cover's rule, so the two ends did not match.)
+      const pastLanding = firstEl.getBoundingClientRect().top <= window.innerHeight * 0.4;
+      const beforeFooter = footerEl.getBoundingClientRect().top > window.innerHeight * 0.6;
+      // Off while a dark chapter opener (+page.svelte) runs behind the rail
+      // (2026-10-27): it goes as the next chapter's band rises into it and
+      // comes back once the band has scrolled up past it, i.e. once the
+      // reader is into the new chapter's intro text — never half over the
+      // dark. Tested against the rail's own box (laid out even while
+      // hidden), so a band elsewhere on the screen leaves it alone.
+      const railBox = nav?.getBoundingClientRect();
+      const overOpener =
+        !!railBox &&
+        Array.from(document.querySelectorAll("[data-chapter-opener]")).some((el) => {
           const rect = el.getBoundingClientRect();
-          return rect.top <= mid && rect.bottom >= mid;
-        }
-      );
+          return rect.top < railBox.bottom && rect.bottom > railBox.top;
+        });
+      showRail = pastLanding && beforeFooter && !overOpener;
 
-      // The anchor NEAREST the viewport top is the figure on screen: each sits
-      // at the offset where its step is exactly centred, and ScrollySection
-      // switches charts by rounding progress, so this is the same rule. ("Last
-      // anchor scrolled past" lit up half a screen late.)
+      const overChart = Array.from(document.querySelectorAll("[data-scrolly]")).some((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.top <= mid && rect.bottom >= mid;
+      });
+
+      // The anchor NEAREST the viewport top is the figure on screen: each
+      // anchor sits where its step is exactly centred, and ScrollySection
+      // switches charts by rounding progress — the same rule.
       let anchor = null;
       if (overChart) {
         let nearest = Infinity;
@@ -100,25 +127,21 @@
           }
         }
       }
-      activeChart = anchor
-        ? `${anchor.dataset.chapter}:${anchor.dataset.step}`
-        : null;
+      activeChart = anchor ? anchor.id : null;
 
-      // Active chapter. While a figure is under the rail, it is that figure's
-      // data-chapter — a figure always belongs to its owning chapter, whatever
-      // direction the reader came from. Position decides only between figures.
-      // Position ALONE was the bug: a chapter's section scrolls past long
-      // before its figures end, so "last one above the midline" was
-      // scroll-direction dependent.
-      let current = 0;
-      chapterEls.forEach((el, i) => {
-        if (el && el.getBoundingClientRect().top <= mid) current = i;
-      });
+      // Current sub-chapter. While a figure is pinned it is the figure's
+      // owner (its anchor id minus the step), whichever direction the reader
+      // came from. Between figures, the last sub-chapter whose text block
+      // has crossed the midline.
       if (anchor) {
-        const owner = sections.findIndex((s) => s.id === anchor.dataset.chapter);
-        if (owner !== -1) current = owner;
+        activeSubId = anchor.id.replace(/-chart-\d+$/, "");
+      } else {
+        let id = subBlocks[0]?.id ?? null;
+        for (const b of subBlocks) {
+          if (b.el && b.el.getBoundingClientRect().top <= mid) id = b.id;
+        }
+        activeSubId = id;
       }
-      activeIndex = current;
     }
 
     let ticking = false;
@@ -138,152 +161,53 @@
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", update);
-      clearTimeout(closeTimer);
     };
   });
 
-  function jumpTo(index) {
-    document
-      .getElementById(sections[index].id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Chapters, sub-chapter headings and figure anchors alike.
+  function jumpToId(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function jumpToChart(sectionId, step) {
-    document
-      .getElementById(`${sectionId}-chart-${step}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
 </script>
 
-
-<!-- THE HOVER TARGET MUST NEVER MOVE. Geometry shifting out from under a
-     cursor near its edge gives a 200ms shiver loop: mouseleave → collapse →
-     geometry slides back → mouseenter. So the <nav> holding the handlers is a
-     fixed-size invisible block (h-32 w-14 ≈ closed rail plus slack) and
-     everything that moves is absolutely positioned inside it, out of flow.
-     Since mouseenter/leave count overflowing descendants as "inside", the
-     hover region is (block ∪ panel) — it only ever grows on open, so the
-     cycle is impossible whatever the panel later contains. -->
+<!-- THE PLACE LINE (see the top of the script). `inert` takes it out of the
+     tab order and the accessibility tree while it is hidden; opacity alone
+     does neither. Beside the Index button: the header's 24px margin + the
+     button (~78px) + 14px = left-[7.25rem]; as tall as the header bar
+     (4.5rem), so the words sit on the button's line. Above the header
+     (z-20), under the Index sheet. -->
 <nav
-  class="fixed top-1/2 left-9 z-40 hidden -translate-y-1/2 transition-opacity duration-200 lg:block {showRail
+  bind:this={nav}
+  class="fixed top-0 left-[7.25rem] z-30 hidden h-[4.5rem] max-w-[calc(100vw-9rem)] items-center gap-2 font-sans text-sm transition-opacity duration-200 lg:flex {showRail
     ? 'opacity-100'
     : 'pointer-events-none opacity-0'}"
-  onmouseenter={openPanel}
-  onmouseleave={closePanel}
-  aria-label="Chapter navigation"
+  aria-label="Where you are in the report"
   aria-hidden={!showRail}
+  inert={!showRail}
 >
-  <div class="pointer-events-none h-32 w-14" aria-hidden="true"></div>
-
-  <!-- WIDTH: w-72 gave the title ~32 characters and a chapter title runs
-       well past that, so nearly every row wrapped to two lines and the panel
-       read as a wall. w-96 gives it 320px, ~40 characters at text-base. The
-       rail starts at left-9 and the chart at 40%, so this still ends well
-       clear of the plot. See docs/chapter-nav-states.md.
-
-       w-96 must be a definite width: an absolute box shrink-wraps against its
-       containing block — the 56px hover target — which squeezed labels to a
-       sliver. Padding stays permanent; toggling it shifted rows 20px right on
-       open, the horizontal half of the shiver above. left-9 + px-5 puts the
-       dots on the same 56px line as a bare left-14. -->
-  <div
-    class="absolute top-1/2 left-0 flex -translate-y-1/2 flex-col gap-4 rounded-2xl px-5 py-4 transition-[background-color,box-shadow] duration-200 {boxOpen
-      ? 'w-96'
-      : 'w-max'} {expanded ? `shadow-lg ${overChart ? 'bg-white' : 'bg-base-100'}` : ''}"
-  >
-    {#each sections as section, i (section.id)}
-      <!-- Dot row + chart list as one flex item, so the panel's gap-4 stays a
-           chapter-to-chapter rhythm. -->
-      <div class="group/chapter flex flex-col">
-        <button
-          type="button"
-          onclick={() => jumpTo(i)}
-          aria-current={activeIndex === i ? "true" : undefined}
-          class="group flex cursor-pointer items-start gap-3 p-1.5 -m-1.5 text-left"
-        >
-          <!-- Hovering a non-current chapter marks it without imitating that
-               state, so the row reads as clickable without a link underline.
-               mt-0.5 optically centres the dot on the label's first line
-               (titles wrap, so the row is not always one line tall).
-
-               The active dot is a bare accent fill: no halo, no stroke. Both
-               were tried and both made it a sticker — the halo put a 4px ring
-               around it and doubled the active row's visual size, and even a
-               1px stroke read as an outline drawn on top rather than one dot
-               that had simply filled in. What separates it from its neighbours
-               is fill and size (12px solid vs 10px hairline ring), not an
-               added edge.
-
-               Hover inverts the current dot's proportions instead of
-               approaching them: the accent core shrinks to a pinpoint while
-               the translucent halo widens around it. Same-size-accent-plus-
-               halo read as a slightly dressed-up version of the current dot;
-               a small core in a lot of air reads as a different STATE — the
-               current chapter is mostly ink, a hovered one is mostly air. The
-               hairline border goes accent-coloured on hover so it disappears
-               into the core instead of drawing an edge inside the halo.
-
-               The shrink is a scale transform, not smaller h/w: the dot sits
-               in a flex row, so changing its box would slide the title 4px
-               left on every hover. Because the ring scales with the element,
-               its px value is pre-multiplied — ring-[9px] at scale-60 paints
-               a ~5px band.
-
-               The dot listens to `group/chapter` — the wrapper around the
-               chapter button AND its figure list — not to the button. Hovering
-               any figure lights its chapter's dot, which is the only thing
-               tying a figure row back to the chapter it belongs to. The title
-               stays on the button's own `group`, so a figure hover lights the
-               dot without also darkening the chapter heading above it. -->
-          <span
-            class="mt-0.5 block shrink-0 rounded-full transition-all duration-200 {activeIndex === i
-              ? 'h-3 w-3 bg-accent'
-              : 'h-2.5 w-2.5 border-[1.5px] border-base-content/35 bg-transparent group-hover/chapter:scale-[0.6] group-hover/chapter:border-accent group-hover/chapter:bg-accent group-hover/chapter:ring-[9px] group-hover/chapter:ring-accent/25'}"
-          ></span>
-          {#if expanded}
-            <span
-              transition:fade={{ duration: FADE_MS }}
-              class="text-base leading-snug transition-colors duration-200 {activeIndex ===
-              i
-                ? 'font-semibold text-primary'
-                : 'text-base-content/70 group-hover:text-base-content'}"
-            >
-              {section.title}
-            </span>
-          {/if}
-        </button>
-
-        {#if expanded && section.charts?.length}
-          <ul
-            transition:fade={{ duration: FADE_MS }}
-            class="mt-2 ml-1.5 flex flex-col gap-1.5 border-l-2 border-accent py-0.5 pl-4"
-          >
-            {#each section.charts as chart, j (chart.number ?? j)}
-              <li>
-                <button
-                  type="button"
-                  onclick={() => jumpToChart(section.id, j)}
-                  aria-current={activeChart === `${section.id}:${j}`
-                    ? "true"
-                    : undefined}
-                  class="cursor-pointer text-left text-sm leading-snug transition-colors duration-200 {activeChart ===
-                  `${section.id}:${j}`
-                    ? 'font-medium text-primary'
-                    : 'text-base-content/70 hover:text-base-content'}"
-                >
-                  <!-- One uniform row: the figure number gets no weight or
-                       colour of its own. Bolder text inside an already
-                       de-emphasized row reads as a second, darker COLOUR, so
-                       the panel had two resting tones at once. Selection is
-                       the only thing that darkens a row. -->
-                  {chart.number}
-                  {chart.title}
-                </button>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      </div>
-    {/each}
-  </div>
+  {#if chapter}
+    {@const number = chapter.num ?? chapterIndex + 1}
+    {@const subIndex = chapter.subchapters.findIndex((sub) => sub.id === activeSubId)}
+    <button
+      type="button"
+      onclick={() => jumpToId(chapter.id)}
+      class="cursor-pointer truncate text-base-content/65 transition-colors duration-200 hover:text-base-content"
+    >
+      <span class="tabular-nums">{number}</span>&nbsp; {chapter.title}
+    </button>
+    <!-- An untitled sub-chapter (all of them on the Global Justice report)
+         leaves the line at the chapter alone. -->
+    {#if subIndex >= 0 && chapter.subchapters[subIndex].title}
+      <span class="text-base-content/40" aria-hidden="true">›</span>
+      <button
+        type="button"
+        onclick={() => jumpToId(chapter.subchapters[subIndex].id)}
+        aria-current="true"
+        class="cursor-pointer truncate text-base-content/85 transition-colors duration-200 hover:text-base-content"
+      >
+        <span class="tabular-nums">{number}.{subIndex + 1}</span>&nbsp; {chapter.subchapters[subIndex].title}
+      </button>
+    {/if}
+  {/if}
 </nav>

@@ -2,9 +2,10 @@
   import { AnnotationPoint, AnnotationRange, LineChart, Spline } from "layerchart";
   import { curveMonotoneX } from "d3-shape";
   import { timeFormat } from "d3-time-format";
-  import { xAxisProps, yAxisProps, yLabelPadding, resolveAnnotations, excludeZeroTick, endLabelPadding, endLabelMobileWrap, chartSurface, desktopTooltips, halfCenturyTicksOnMobile } from "$lib/chart-theme";
-  import { colors, gridLine } from "$lib/colors";
+  import { xAxisProps, yAxisProps, gridStroke, plotXPadding, chartPadding, resolveAnnotations, excludeZeroTick, endLabelMobileWrap, chartSurface, halfCenturyTicksOnMobile, yearTickFormat, tooltipCard, DESKTOP_MIN } from "$lib/chart-theme";
+  import { colors } from "$lib/colors";
   import { formatNumber } from "$lib/format";
+  import { TapTooltip } from "$lib/tapTooltip.svelte.js";
 
   let { pair, active = false } = $props();
   let innerWidth = $state(1024);
@@ -68,12 +69,12 @@
   const shoulder = (deemphasized) => (deemphasized ? 0.375 : 1.25);
   const lineStyle = (deemphasized) => ({
     curve: curveMonotoneX,
-    strokeWidth: strokeWidth(deemphasized, innerWidth < 1024),
+    strokeWidth: strokeWidth(deemphasized, innerWidth < DESKTOP_MIN),
     "stroke-linejoin": "round",
     "stroke-linecap": "round",
   });
   function casingWidth(deemphasized, innerWidth) {
-    return strokeWidth(deemphasized, innerWidth < 1024) + shoulder(deemphasized) * 2;
+    return strokeWidth(deemphasized, innerWidth < DESKTOP_MIN) + shoulder(deemphasized) * 2;
   }
   // A series is de-emphasized by virtue of being painted in one of the two
   // greys — no separate flag in the figure data. `quiet` is here as well as
@@ -110,6 +111,10 @@
   });
 
   const formatYear = timeFormat("%Y");
+  // The ticks the axis draws (quarter centuries, half centuries on mobile).
+  // yearTickFormat reads its full-year ends off this same list; the tooltip
+  // header keeps formatYear, always the full year.
+  const xTicks = $derived(halfCenturyTicksOnMobile(pair.xTicks, innerWidth));
   // Values carry the report's thousands grouping (see $lib/format.js); the
   // year axis does not, and is formatted by formatYear above.
   const formatValue = (d) => `${formatNumber(d)}${pair.valueSuffix ?? ""}`;
@@ -144,9 +149,18 @@
   );
   const calloutAnnotations = $derived(resolveAnnotations(pair.annotations ?? [], innerWidth));
   const endAnnotations = $derived(resolveAnnotations(endLabelAnnotations, innerWidth));
-  const padding = $derived(
-    endLabelPadding(innerWidth, endLabelAnnotations.length > 0, yLabelPadding)
-  );
+  // The label strips live INSIDE the range (paris-demo, 2026-12-16): the y
+  // labels on the left, the end labels on the right, as `xPadding`, so the x
+  // axis line and the gridlines run the full width under them. No gutter of
+  // its own (chartPadding), so they start flush with the figure's title.
+  const xPadding = $derived(plotXPadding(innerWidth, endLabelAnnotations.length > 0));
+  const padding = chartPadding();
+
+  // Tooltip pins on click/tap, so it works on phones too
+  // (lib/tapTooltip.svelte.js; replaces the desktop-only tooltips of
+  // docs/tooltip-mobile-freeze-bug.md).
+  let context = $state();
+  const tip = new TapTooltip(() => context);
 </script>
 
 <svelte:window bind:innerWidth />
@@ -159,27 +173,29 @@
   series={pair.series}
   legend={false}
   rule={false}
-  tooltipContext={desktopTooltips(innerWidth)}
+  bind:context
+  tooltipContext={tip.props}
+  {xPadding}
   {padding}
   props={{
-    xAxis: { ...xAxisProps, ticks: halfCenturyTicksOnMobile(pair.xTicks, innerWidth), format: formatYear },
+    xAxis: { ...xAxisProps, ticks: xTicks, format: yearTickFormat(xTicks) },
     // A figure can pin exact y ticks (pair.yTicks); otherwise the scale's own
     // candidates minus 0. Either way the same values go to the grid below —
     // LayerChart's Grid defaults to 4 y ticks of its own, which leaves the
     // gridlines landing between the axis labels on most domains.
+    // Y axis on the LEFT, each label sitting on top of its gridline
+    // (chart-theme yAxisProps).
     yAxis: { ...yAxisProps, ticks: pair.yTicks ?? excludeZeroTick, format: formatValue },
-    // Tooltip header shows just the year (no month/day, since the data has
-    // no finer granularity); rows show the same unit suffix as the y-axis
-    // (e.g. "28%"), as whole numbers.
+    // Shared card (chart-theme tooltipCard), tighter below lg. Header shows
+    // just the year; rows carry the same unit suffix as the y axis.
     tooltip: {
-      header: { format: formatYear },
+      ...tooltipCard(formatYear),
       item: { format: formatValue },
       hideTotal: pair.hideTooltipTotal,
     },
-    // Explicit color, not LayerChart's `color-mix(...currentColor...)` default
-    // — the PNG export loses that CSS-variable chain and falls back to solid
-    // black instead of a faint 10% line.
-    grid: { stroke: gridLine, yTicks: pair.yTicks },
+    // Paris-demo's gridlines: ink at 10% (chart-theme gridStroke), explicit
+    // so the PNG export keeps it.
+    grid: { stroke: gridStroke, yTicks: pair.yTicks ?? excludeZeroTick },
   }}
 >
   {#snippet marks({ context })}
@@ -213,7 +229,7 @@
        (e.g. figure 2's eight identical gray region lines): the figure supplies
        a few {label, color} entries summarizing the groupings. No left padding:
        it lines up with the figure title and subtitle, flush with the panel's
-       left edge, rather than with the plot area inside yLabelPadding's gutter.
+       left edge, rather than with the data inside the y labels' strip.
 
        Positioned absolutely at `bottom-full` rather than as a flex row above
        the chart, for two reasons: in flow it ate ~30px off the plot, so a

@@ -1,28 +1,10 @@
 import { colors } from "$lib/colors";
 import { quarterCenturyTicks } from "$lib/chart-theme";
 import { circleCallout, projectionRange } from "../annotation-presets.js";
+import { parseFigureCsv } from "./parse-csv.js";
+import csv from "./csv/13-income-shares.csv?raw";
 
-const data = [
-  { year: new Date(1800, 0, 1), top10: 50, middle40: 36, bottom50: 15 },
-  { year: new Date(1820, 0, 1), top10: 50, middle40: 35, bottom50: 14 },
-  { year: new Date(1840, 0, 1), top10: 52, middle40: 35, bottom50: 13 },
-  { year: new Date(1860, 0, 1), top10: 55, middle40: 33, bottom50: 11 },
-  { year: new Date(1880, 0, 1), top10: 57, middle40: 33, bottom50: 10 },
-  { year: new Date(1900, 0, 1), top10: 59, middle40: 32, bottom50: 9 },
-  { year: new Date(1920, 0, 1), top10: 57, middle40: 34, bottom50: 9 },
-  { year: new Date(1940, 0, 1), top10: 53, middle40: 39, bottom50: 8 },
-  { year: new Date(1960, 0, 1), top10: 51, middle40: 41, bottom50: 7 },
-  { year: new Date(1980, 0, 1), top10: 53, middle40: 42, bottom50: 6 },
-  { year: new Date(2000, 0, 1), top10: 58, middle40: 35, bottom50: 7 },
-  { year: new Date(2020, 0, 1), top10: 51, middle40: 40, bottom50: 8 },
-  { year: new Date(2025, 0, 1), top10: 52, middle40: 40, bottom50: 8 },
-  { year: new Date(2030, 0, 1), top10: 44, middle40: 43, bottom50: 13 },
-  { year: new Date(2040, 0, 1), top10: 36, middle40: 44, bottom50: 20 },
-  { year: new Date(2050, 0, 1), top10: 27, middle40: 44, bottom50: 29 },
-  { year: new Date(2060, 0, 1), top10: 25, middle40: 45, bottom50: 31 },
-  { year: new Date(2080, 0, 1), top10: 21, middle40: 44, bottom50: 35 },
-  { year: new Date(2100, 0, 1), top10: 18, middle40: 44, bottom50: 38 },
-];
+const data = parseFigureCsv(csv);
 
 const allSeries = [
   { key: "Share of Top 10%", endLabel: "Top 10%", value: "top10", color: colors.negative },
@@ -33,6 +15,7 @@ const allSeries = [
 const base = {
   subtitle: "Global Income Shares in Post-Tax Income, 1800–2100",
   source: "Sources & series: gjp.wid.world (F13)",
+  sourceUrl: "https://gjp.wid.world",
   kind: "line",
   xKey: "year",
   valueSuffix: "%",
@@ -44,6 +27,7 @@ const base = {
   rangeAnnotations: [
     projectionRange({ x: [new Date(2025, 0, 1), new Date(2100, 0, 1)] }),
   ],
+  csv,
   data,
 };
 

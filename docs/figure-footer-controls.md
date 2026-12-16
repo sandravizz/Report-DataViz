@@ -6,6 +6,39 @@ the same behaviour in its own colours — see [Porting to another
 branch](#porting-to-another-branch) for the one contrast check that is not
 automatic.
 
+**Superseded on this branch (2026-09-29): the buttons are now HAIRLINE
+OUTLINES, not fills.** The PNG and Interpretation buttons wear
+`border border-base-content/28 rounded-md`, darkening to
+`hover:border-base-content/70`. (The header's Index trigger tried the outline
+and moved to a soft `bg-base-content/6` fill — at header size the outlined box
+read as an input field.) Text labels roll letter by letter on hover
+(`RollText.svelte`, after bleibtgleich.dev). Plain Tailwind, no daisyUI `.btn`.
+The wash-to-fill mechanism below is kept as the record and as the default for
+branches that have not taken the outline.
+
+**Before that, the buttons on this branch were filled in `neutral`, not `accent`** (changed
+2026-09-27). Everything below about the *mechanism* — wash at rest, full fill
+on hover, no border, glyph one step stronger than the label — still holds
+exactly; only which token supplies the fill has changed, and the classes are
+`bg-neutral/25!` → `hover:bg-neutral!` with `hover:text-neutral-content!`.
+
+The reason is a palette change, not a change of heart about controls. The rule
+below assumes the accent is otherwise unspent on the page, so that the things
+wearing it are the things you can press. That stopped being true when the
+figures were re-skinned to draw their story series in that same rust (see the
+header of `src/lib/colors.js`): a rust button then sat on every figure
+competing with the one rust mark that means "look here". Where the accent is
+still unspent — `main`, and any future branch — the accent fill below remains
+the default, and this branch is the documented exception.
+
+`--color-neutral` here is `#505757`, the `strong` step of that file's neutral
+ramp. White on it is 7.4:1, so `neutral-content` stays white and the hover
+contrast check below is satisfied with room to spare.
+
+**There is also no per-figure `sandraviz.com` wordmark on this branch** — FDL
+is a client report and the credit lives once in the page footer — so the link
+half of this document is background rather than instructions.
+
 ## The problem
 
 The bottom of every figure carries four small pieces of furniture:
@@ -15,7 +48,8 @@ The bottom of every figure carries four small pieces of furniture:
 | `FIGURE 2` | eyebrow above the title, in `ChartDisplay.svelte` |
 | `Sources & series: …` | source line, in `FigureFooter.svelte` |
 | `PNG` | download button, same file |
-| `sandraviz.com` | wordmark, same file |
+| `CSV` | data download, same file — shares ONE split outline with PNG (glyph once, `PNG \| CSV`, h-7 at lg), 2026-11-10; shown when the figure has a `csv` |
+| `sandraviz.com` | wordmark, same file — **not present on this branch** |
 | `Interpretation` | modal trigger below `lg`, in `ChartDisplay.svelte` |
 
 Three of those five do something when you click them and two do not, but all
@@ -36,21 +70,23 @@ chart, so nothing in it gets a weight of its own. The wordmark used to be
 kinds of thing:**
 
 - The **buttons** — PNG and Interpretation — are *controls*; they perform an
-  action, so they take the accent as a **fill**. At rest, `bg-accent/25`: a
-  wash strong enough to read as green, faint enough that it does not pull the
-  eye off the chart. On hover it goes to the full accent plus the shadow lift.
+  action, so they take a **fill** (the accent by default; `neutral` on this
+  branch — see the note at the top). At rest, `/25`: a wash strong enough to
+  read as a filled shape, faint enough that it does not pull the eye off the
+  chart. On hover it goes to the full-strength fill plus the shadow lift.
   No border — the fill alone carries the shape, and the download
   glyph at full ink supplies the focal point.
 - The **wordmark** is a *link* — it navigates — so it takes the accent as a
   **rule**: a 1px underline at a 3px offset, the same device as
-  `mark.accent-mark` in the running text. Nothing changes on hover: like the
-  chapter nav in `Header.svelte`, the pointer cursor is the whole affordance.
-  A link that already wears a permanent underline has nothing left to reveal,
-  and a fill on hover would make it read as a control.
+  `mark.accent-mark` in the running text. Hover is the lift alone.
 
 The source line beside them gets neither, which is what makes the distinction
-legible: in a row of identical grey, the two things wearing accent are the two
-things you can press.
+legible: in a row of identical grey, the things wearing a fill or a rule are
+the things you can press. Note what this branch gives up by moving the buttons
+to neutral — the fill no longer separates them from the surrounding grey by
+*hue*, only by being a filled shape at all. That is enough at the size these
+sit, and it is the right trade when the accent has data to mark; it is the
+thing to re-examine first if the controls ever stop reading as pressable.
 
 ## Why the glyph is full ink, and why it cannot be the accent
 
@@ -62,14 +98,13 @@ word rather than as a button, and the glyph is the part that says *action*.
 The obvious next idea — paint the glyph in the bright accent so it pops — is
 geometrically impossible, not merely a taste call. The resting fill *is* the
 accent at low alpha, so the glyph and its own background are the same hue by
-construction, and no tint of a colour can contrast with that colour. Measured:
-`#0FFF95` on the resting tint over white is **1.24:1**. Deepening the tint makes
-it worse, not better (1.13:1 at 40%), because the ground climbs toward the
-glyph. Every combination is invisible.
-
-The accent here is a very light green — 1.3:1 on white — which is exactly what
-makes it a good *fill* under dark ink and a hopeless *foreground* on anything
-pale. If a branch genuinely wants a bright accent glyph, the ground under it
+construction, and no tint of a colour can contrast with that colour. On `main` that idea is geometrically impossible — its accent is so light that
+an accent glyph on its own tint measures 1.24:1. **On this branch it is not:**
+`#c24c2c` on its own resting tint over white (`#f0d2ca`) measures **3.4:1**,
+which clears the 3:1 an icon needs. So the ink glyph here is a *choice*, not a
+constraint, and the reason to keep it is the one above: at 11px a pill with
+everything inside it in one hue reads as a highlighted word rather than as a
+button, and the black glyph at 14.8:1 is what makes it a control. If a branch genuinely wants a bright accent glyph, the ground under it
 has to be dark: invert the pill to an ink fill with the glyph knocked out in
 accent. That is a much louder object in the footer, which is why it is not the
 default here.
@@ -82,7 +117,7 @@ pointing at something.
 ## Why the underline is 1px here and 2px in the body
 
 `mark.accent-mark` in `src/styles/tailwind.css` sets a 2px rule at a 4px
-offset, cut for 20px body copy. Both numbers are absolute rather than em-based
+offset, cut for the 18px chapter copy. Both numbers are absolute rather than em-based
 on purpose (see that file's comment), so at 11px the same rule is
 proportionally almost twice as heavy and reads as a bar under the word. The
 footer uses `decoration-1 underline-offset-[3px]` — same device, caption scale.
@@ -107,14 +142,11 @@ with the glyph one step stronger than the label it sits beside:
 The wordmark:
 
 ```html
-class="… cursor-pointer text-base-content/50
-       underline decoration-accent decoration-1 underline-offset-[3px]"
+class="… text-base-content/50
+       underline decoration-accent decoration-1 underline-offset-[3px]
+       transition-[background-color,box-shadow] duration-200
+       hover:bg-white hover:shadow-lg"
 ```
-
-No hover utilities, no transition — and therefore none of the pill geometry
-(`rounded-full`, `px-2.5`, `-ml-2.5`) that only existed to shape a hover
-surface. `-mt-1` replaces the old `-mt-2`, which had been pulling back against
-that pill's own `py-1`; the text lands in the same place.
 
 ### The `!` are not cargo cult
 
@@ -138,22 +170,18 @@ colour at a specificity above a utility in the resting state.
 
 ### The hover lift
 
-The button hovers lift rather than darken: instead of deepening in place, the
-control takes the flat white of the surface behind it (ScrollySection's
-`data-scrolly` block) and rises on a `shadow-lg`. The explicit `bg-white` is
-what keeps the pill opaque as it rises, so the shadow reads as cast *by* it
-rather than showing through it. Borrowed from ChapterRail's panel, so that
-"this is interactive" is one gesture across the whole report.
-
-The lift is for controls only. The wordmark had it once and lost it: a link
-whose accent rule is already permanent gains nothing from a hover state, and
-the lift was quietly filing it with the buttons.
+Both hovers lift rather than darken: instead of deepening in place, the control
+takes the flat white of the surface behind it (ScrollySection's `data-scrolly`
+block) and rises on a `shadow-lg`. The explicit `bg-white` is what keeps the
+pill opaque as it rises, so the shadow reads as cast *by* it rather than
+showing through it. Borrowed from ChapterRail's panel, so that "this is
+interactive" is one gesture across the whole report.
 
 ## The exported PNG mirrors the page
 
 `src/lib/utils/downloadFigure.js` redraws the source line and wordmark onto the
 canvas rather than screenshotting them, so it carries its own colours. Both now
-use the single `MUTED` constant (`rgba(31, 40, 29, 0.7)` = `base-content/70`),
+use the single `MUTED` constant (`rgba(0, 0, 0, 0.5)` = `base-content/50`),
 matching the page. There is no underline and no button in the export — nothing
 in a PNG is clickable, and the accent would be decoration there.
 
@@ -165,28 +193,14 @@ silently drifts.
 Copy `FigureFooter.svelte`'s two class strings across. The tokens resolve to
 that branch's palette automatically, with one thing to check by hand:
 
-**Does the branch's `accent` work as a *background* for ink text? Measure it;
-do not infer it from the hue.** This branch's accent (`#0FFF95`) is 1.3:1 on
-white — far too light to be text or a thin rule on its own, which is exactly
-why it makes a good fill with dark ink on top. A dark accent inverts that:
-`hover:text-base-content` on it fails, and the hover text has to become
-`hover:text-accent-content!` — with the glyph moved to
-`group-hover:text-accent-content` (and `group` added to the button), or it
-stays dark under the fill and disappears.
-
-What each branch landed on, and why it is worth measuring:
-
-| Branch | Accent | Hover text | Measured |
-| --- | --- | --- | --- |
-| `main` | `#0FFF95` light green | `base-content` | accent 1.3:1 on white; ink on accent is the only readable pairing |
-| `template` | `#8fcb7e` turbine green | `base-content` | ink on accent 9.6:1 |
-| `kiel-institute` | `#ff6a00` orange | `base-content` | ink **6.1:1**, white only **2.9:1** — the saturated hue looks like an `accent-content` case and is not |
-| `findevlab` | `#c24c2c` rust | `accent-content` | white 4.8:1, ink 4.4:1 |
-| `iw` | `#0069b4` blue | `accent-content` | white 5.7:1, ink 1.9:1 |
-
-`kiel-institute` is the reason the rule is "measure", not "a saturated accent
-takes `accent-content`". A theme's declared `accent-content` is a palette
-convenience, not a contrast guarantee.
+**Does the branch's `accent` work as a *background* for ink text?** Measure it
+rather than guessing from the hue. A very light accent (`main`'s `#0FFF95`, at
+1.3:1 on white) makes a good fill with dark ink on top. This branch's rust is
+mid-dark and inverts that — hence `hover:text-accent-content!` here, plus
+`group-hover:text-accent-content` on the glyph so it does not stay black under
+the fill. `kiel-institute`'s orange looks like the same case and is not: white
+reaches only 2.9:1 on it while the ink reaches 6.1:1, so it keeps
+`text-base-content`. Measure, do not infer.
 
 Also check the branch's own `mark.accent-mark` geometry before copying the
 underline numbers — if its body copy is set smaller than 20px, the 1px/3px

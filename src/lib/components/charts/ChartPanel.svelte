@@ -7,7 +7,9 @@
   import LineChartPanel from "./LineChartPanel.svelte";
 
   // `active` is only consumed by LineChartPanel, for its draw-in animation.
-  let { pair, active = false } = $props();
+  // `progress` (the figure's scroll progress) is accepted for parity with
+  // paris-demo's ChartDisplay; no panel on this report reads it.
+  let { pair, active = false, progress = 1 } = $props();
 </script>
 
 {#if pair.kind === "bar-horizontal"}
