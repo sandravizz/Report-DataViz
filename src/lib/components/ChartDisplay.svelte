@@ -222,11 +222,8 @@
       <div class="flex min-h-0 flex-1 gap-6">
         <!-- `active` drives LineChartPanel's one-shot line draw-in
              (docs/scrolly-line-draw-in.md). -->
-        <!-- Keyed on playId: a replay re-mounts the chart, so its one-shot
-             draw-in plays again. -->
-        {#key playId}
-          <ChartPanel {pair} active={i === activeIndex && inView} />
-        {/key}
+        <!-- playId: a replay re-arms the chart's one-shot draw-in. -->
+        <ChartPanel {pair} active={i === activeIndex && inView} {playId} />
       </div>
 
       <FigureFooter {pair} figureEl={figureRefs[i]} number={pair.number} progress={stepProgress} />

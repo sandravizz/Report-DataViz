@@ -6,12 +6,13 @@
   import BarChartPanelHorizontal from "./BarChartPanelHorizontal.svelte";
   import LineChartPanel from "./LineChartPanel.svelte";
 
-  // `active` is only consumed by LineChartPanel, for its draw-in animation.
-  let { pair, active = false } = $props();
+  // `active` and `playId` are only consumed by LineChartPanel, for its
+  // draw-in animation (playId: an autoplay replay, ScrollySection).
+  let { pair, active = false, playId = 0 } = $props();
 </script>
 
 {#if pair.kind === "bar-horizontal"}
   <BarChartPanelHorizontal {pair} />
 {:else if pair.kind === "line"}
-  <LineChartPanel {pair} {active} />
+  <LineChartPanel {pair} {active} {playId} />
 {/if}

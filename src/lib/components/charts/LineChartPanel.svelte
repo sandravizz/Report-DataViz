@@ -7,7 +7,7 @@
   import { formatNumber } from "$lib/format";
   import { TapTooltip } from "$lib/tapTooltip.svelte.js";
 
-  let { pair, active = false } = $props();
+  let { pair, active = false, playId = 0 } = $props();
   let innerWidth = $state(1024);
 
   // Scrolly draw-in for series flagged `drawIn` — full mechanism in
@@ -21,6 +21,18 @@
     return () => {
       played = true;
     };
+  });
+  // An autoplay REPLAY (playId bumped, ScrollySection) arms the draw-in
+  // again. Declared after the effect above, so on the replay tick it runs
+  // last and its `false` wins over the cleanup's `true`. The paths stay
+  // mounted: a re-mounted chart has no paths until LayerChart has measured
+  // it, by which time the draw-in's transition was already due, and the
+  // line just appeared (Sandra, 2026-12-21).
+  let lastPlayId = playId;
+  $effect(() => {
+    if (playId === lastPlayId) return;
+    lastPlayId = playId;
+    played = false;
   });
   const revealClass = $derived(
     played

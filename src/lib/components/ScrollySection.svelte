@@ -131,8 +131,8 @@
   // Set by the reader's own wheel/touch/key input (the scroll effect above).
   let userScrolled = $state(false);
   let elapsed = $state(0);
-  // Bumped on replay: ChartDisplay re-mounts the charts on it so their
-  // one-shot line draw-in runs again.
+  // Bumped on replay: LineChartPanel re-arms its one-shot line draw-in on it
+  // (the charts stay mounted; see the note there).
   let playId = $state(0);
   // A frame or two with the charts inactive after a replay, so the draw-in
   // has a "before" to transition from. Before the play starts ("idle") the
