@@ -15,12 +15,20 @@
   import CursorDot from "$lib/components/CursorDot.svelte";
   import CoverEngraving from "$lib/components/CoverEngraving.svelte";
   import RollText from "$lib/components/RollText.svelte";
+  import { onMount } from "svelte";
+  import { lang, setLang, t, localize } from "$lib/lang.svelte.js";
+
+  // The language comes from the address (?lang=fr) once the page has
+  // hydrated; the server renders English (see $lib/lang.svelte.js).
+  onMount(() => {
+    if (new URL(window.location.href).searchParams.get("lang") === "fr") setLang("fr");
+  });
 
   // The PDF the closing call to action downloads. Drop FDL's file in
   // static/ under this name (or change the path).
   const pdfHref = "/report.pdf";
   // The report's name as the closing colophon prints it.
-  const reportTitle = "IDA 2030: Cliff or no cliff?";
+  const reportTitle = { en: "IDA 2030: Cliff or no cliff?", fr: "IDA 2030 : falaise ou pas ?" };
   // Where the closing "More from FDL" button sends the reader.
   const fdlHref = "https://findevlab.org";
 
@@ -55,11 +63,14 @@
     "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.",
   ];
 
-  const sections = assignIds([
+  // Text is { en, fr }; assignIds picks the current language ($lib/lang).
+  const chapters = [
     {
-      title: "Financing IDA's Growth",
-      intro:
-        "IDA's balance sheet has grown from about USD 197 billion in 2017 to USD 281 billion in 2025. Most of it is financed by equity, but equity's share of assets is declining — from over 80% in 2017 to 73% in 2025 — as IDA increasingly borrows to fund its growth (Figures 1 and 2).",
+      title: { en: "Financing IDA's Growth", fr: "Financer la croissance de l'IDA" },
+      intro: {
+        en: "IDA's balance sheet has grown from about USD 197 billion in 2017 to USD 281 billion in 2025. Most of it is financed by equity, but equity's share of assets is declining — from over 80% in 2017 to 73% in 2025 — as IDA increasingly borrows to fund its growth (Figures 1 and 2).",
+        fr: "Le bilan de l'IDA est passé d'environ 197 milliards d'USD en 2017 à 281 milliards en 2025. Il est surtout financé par les fonds propres, mais leur part de l'actif recule, de plus de 80 % en 2017 à 73 % en 2025, à mesure que l'IDA emprunte davantage pour financer sa croissance (figures 1 et 2).",
+      },
       subchapters: [
         // Figures 1 and 2 share ONE sub-chapter (2026-09-30), with a plain
         // text passage between them and no heading: the reader still gets a
@@ -67,48 +78,65 @@
         // in the outline. The ledes are the chapter intro's own sentences
         // (FDL copy), divided between the two figures.
         {
-          title: "A Growing Balance Sheet",
-          intro:
-            "IDA's balance sheet has grown from about USD 197 billion in 2017 to USD 281 billion in 2025.",
+          title: { en: "A Growing Balance Sheet", fr: "Un bilan en croissance" },
+          intro: {
+            en: "IDA's balance sheet has grown from about USD 197 billion in 2017 to USD 281 billion in 2025.",
+            fr: "Le bilan de l'IDA est passé d'environ 197 milliards d'USD en 2017 à 281 milliards en 2025.",
+          },
           charts: [figures.balanceSheetTotalArea],
           passages: [
             {
-              intro:
-                "Most of it is financed by equity, but equity's share of assets is declining — from over 80% in 2017 to 73% in 2025 — as IDA increasingly borrows to fund its growth.",
+              intro: {
+                en: "Most of it is financed by equity, but equity's share of assets is declining — from over 80% in 2017 to 73% in 2025 — as IDA increasingly borrows to fund its growth.",
+                fr: "Il est surtout financé par les fonds propres, mais leur part de l'actif recule, de plus de 80 % en 2017 à 73 % en 2025, à mesure que l'IDA emprunte davantage pour financer sa croissance.",
+              },
               charts: [figures.equityShare],
             },
           ],
         },
         {
-          title: "Growth and Equity Side by Side",
-          intro: "Both trends on one figure: the balance sheet grows while equity's share declines.",
+          title: { en: "Growth and Equity Side by Side", fr: "Croissance et fonds propres côte à côte" },
+          intro: {
+            en: "Both trends on one figure: the balance sheet grows while equity's share declines.",
+            fr: "Les deux tendances sur une seule figure : le bilan grandit tandis que la part des fonds propres recule.",
+          },
           charts: [figures.balanceEquityDouble],
         },
       ],
     },
     {
-      title: "IDA's Future: Cliff or No Cliff?",
-      intro:
-        "The ambition for IDA is to maintain an overall disbursement pace similar to the past 10 years. The alternative — the IDA cliff — is flat or declining disbursements (Figure 3).",
+      title: { en: "IDA's Future: Cliff or No Cliff?", fr: "L'avenir de l'IDA : falaise ou pas ?" },
+      intro: {
+        en: "The ambition for IDA is to maintain an overall disbursement pace similar to the past 10 years. The alternative — the IDA cliff — is flat or declining disbursements (Figure 3).",
+        fr: "L'ambition pour l'IDA est de maintenir un rythme global de décaissements comparable à celui des dix dernières années. L'alternative, la falaise de l'IDA, ce sont des décaissements stables ou en baisse (figure 3).",
+      },
       subchapters: [
         {
-          title: "The Objective",
-          intro: "Maintaining an overall disbursement pace similar to the past decade.",
+          title: { en: "The Objective", fr: "L'objectif" },
+          intro: {
+            en: "Maintaining an overall disbursement pace similar to the past decade.",
+            fr: "Maintenir un rythme global de décaissements comparable à celui de la dernière décennie.",
+          },
           charts: [figures.idaObjective],
         },
         {
           // Text-only on purpose: the layout and the TOC have to handle a
           // sub-chapter without figures.
-          title: "The Alternative: The IDA Cliff",
-          intro: "The alternative is flat or declining disbursements — the IDA cliff.",
+          title: { en: "The Alternative: The IDA Cliff", fr: "L'alternative : la falaise de l'IDA" },
+          intro: {
+            en: "The alternative is flat or declining disbursements — the IDA cliff.",
+            fr: "L'alternative, ce sont des décaissements stables ou en baisse : la falaise de l'IDA.",
+          },
           charts: [],
         },
       ],
     },
     {
-      title: "The Largest Fund for Poor Countries",
-      intro:
-        "IDA is the largest source of concessional finance for the world's poorest countries: its loans represent 40% of all disbursements to eligible countries, and its grants around 20% of all grants they receive (Figure 4).",
+      title: { en: "The Largest Fund for Poor Countries", fr: "Le premier fonds pour les pays pauvres" },
+      intro: {
+        en: "IDA is the largest source of concessional finance for the world's poorest countries: its loans represent 40% of all disbursements to eligible countries, and its grants around 20% of all grants they receive (Figure 4).",
+        fr: "L'IDA est la première source de financement concessionnel des pays les plus pauvres du monde : ses prêts représentent 40 % de l'ensemble des décaissements vers les pays éligibles, et ses dons environ 20 % de tous les dons qu'ils reçoivent (figure 4).",
+      },
       subchapters: [
         // Figure 4's two steps (loans, then grants) share ONE sub-chapter
         // since 2026-12-21: they AUTOPLAY as one figure (ScrollySection), so
@@ -116,7 +144,7 @@
         // sub-chapters as a test of the three-layer Index; the two titles
         // and placeholder ledes are joined here.
         {
-          title: "Loans and Grants",
+          title: { en: "Loans and Grants", fr: "Prêts et dons" },
           intro: "Lorem ipsum dolor sit amet, consectetur adipiscing elit — sed do eiusmod tempor incididunt ut labore.",
           charts: figures.idaLoansAreaSteps,
         },
@@ -125,21 +153,24 @@
           // figure — a pinned figure running straight into the footer read
           // as the page stopping mid-thought. Placeholder closing copy until
           // FDL's conclusion is in.
-          title: "Looking Ahead",
+          title: { en: "Looking Ahead", fr: "Perspectives" },
           intro: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
           charts: [],
         },
       ],
     },
-  ]);
+  ];
+  const sections = $derived(assignIds(chapters, lang.v));
 
   // NUMBERS THE FIGURES: one plain series in reading order — Figure 1, 2,
   // 3… — overriding whatever `number` the figure file carries (the source
   // paper's "Figures 1 & 2", "Figure 4a"…). Every place a number is shown
   // (figure eyebrow, chapter rail, PNG export) reads this one. Figures are
   // copied, not mutated: the data objects are shared module exports.
-  function assignIds(chapters) {
+  function assignIds(chapters, v) {
     let figureCount = 0;
+    // Each figure in the current language (localize, $lib/lang).
+    const text = (o) => ({ ...o, title: t(o.title), intro: t(o.intro) });
     return chapters.map((chapter, i) => {
       const id = `chapter-${i + 1}`;
       const subchapters = chapter.subchapters.map((sub, k) => {
@@ -147,7 +178,7 @@
         // another autoplay step keeps its number (from main, 2026-12-21:
         // "Figure 4" throughout, not 4, 5).
         const number = (c, j, list) => ({
-          ...c,
+          ...localize(c, v),
           number: `Figure ${c.autoplay && list[j - 1]?.autoplay ? figureCount : ++figureCount}`,
         });
         const charts = sub.charts.map(number);
@@ -155,14 +186,14 @@
         // before it (anchorOffset), so the rail's `-chart-<j>` ids hold.
         let offset = charts.length;
         const passages = (sub.passages ?? []).map((p) => {
-          const run = { body: LOREM, ...p, charts: p.charts.map(number), anchorOffset: offset };
+          const run = { body: LOREM, ...text(p), charts: p.charts.map(number), anchorOffset: offset };
           offset += run.charts.length;
           return run;
         });
         const allCharts = [...charts, ...passages.flatMap((p) => p.charts)];
-        return { body: LOREM, ...sub, charts, passages, allCharts, id: `${id}-${k + 1}` };
+        return { body: LOREM, ...text(sub), charts, passages, allCharts, id: `${id}-${k + 1}` };
       });
-      return { ...chapter, id, num: i + 1, subchapters };
+      return { ...text(chapter), id, num: i + 1, subchapters };
     });
   }
 
@@ -175,18 +206,27 @@
   // sub-chapter that tells the same story at length.
   const highlights = [
     {
-      title: "A growing balance sheet",
-      text: "IDA's balance sheet has grown by more than 40% since 2017, and borrowing finances a growing share of it.",
+      title: { en: "A growing balance sheet", fr: "Un bilan en croissance" },
+      text: {
+        en: "IDA's balance sheet has grown by more than 40% since 2017, and borrowing finances a growing share of it.",
+        fr: "Le bilan de l'IDA a grandi de plus de 40 % depuis 2017, et l'emprunt en finance une part croissante.",
+      },
       href: "#chapter-1-1",
     },
     {
-      title: "Cliff or no cliff",
-      text: "The ambition is to keep disbursing at the pace of the past decade; the alternative is flat or falling disbursements.",
+      title: { en: "Cliff or no cliff", fr: "Falaise ou pas" },
+      text: {
+        en: "The ambition is to keep disbursing at the pace of the past decade; the alternative is flat or falling disbursements.",
+        fr: "L'ambition est de décaisser au rythme de la dernière décennie ; l'alternative, ce sont des décaissements stables ou en baisse.",
+      },
       href: "#chapter-2-1",
     },
     {
-      title: "The largest fund for poor countries",
-      text: "IDA is the poorest countries' largest source of concessional finance, with around 40% of all they receive.",
+      title: { en: "The largest fund for poor countries", fr: "Le premier fonds pour les pays pauvres" },
+      text: {
+        en: "IDA is the poorest countries' largest source of concessional finance, with around 40% of all they receive.",
+        fr: "L'IDA est la première source de financement concessionnel des pays les plus pauvres, avec environ 40 % de tout ce qu'ils reçoivent.",
+      },
       href: "#chapter-3-1",
     },
   ];
@@ -280,7 +320,7 @@
   href="#top"
   class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-box focus:bg-base-100 focus:px-4 focus:py-2 focus:font-sans focus:text-sm focus:text-base-content focus:shadow-lg"
 >
-  Skip to the report
+  {t({ en: "Skip to the report", fr: "Aller au rapport" })}
 </a>
 
 <!-- Header and place line take the SAME chapter list and split the job: the
@@ -312,19 +352,19 @@
         id="highlights"
         class="text-[2rem] leading-[1.06] font-semibold tracking-[-0.012em] sm:text-[2.5rem] lg:text-[3rem]"
       >
-        Highlights
+        {t({ en: "Highlights", fr: "Points clés" })}
       </h2>
       <ul
         class="mt-6 list-disc space-y-4 pl-5 text-[1.0625rem] leading-[1.6] text-base-content/80 marker:text-base-content md:mt-8 md:space-y-5 md:text-lg md:leading-[1.7] lg:mt-12 lg:grid lg:list-none lg:grid-cols-3 lg:gap-x-10 lg:space-y-0 lg:pl-0 lg:text-base lg:leading-[1.65]"
       >
-        {#each highlights as h (h.title)}
+        {#each highlights as h (h.href)}
           <li class="pl-1 lg:block lg:border-t lg:border-base-content/15 lg:pt-5 lg:pl-0">
             <a
               href={h.href}
               class="font-semibold text-base-content decoration-accent decoration-2 underline-offset-[0.2em] hover:underline lg:mb-2 lg:block"
-              >{h.title}<span class="lg:hidden">:</span></a
+              >{t(h.title)}<span class="lg:hidden">{lang.v === "fr" ? "\u00a0:" : ":"}</span></a
             >
-            {h.text}
+            {t(h.text)}
           </li>
         {/each}
       </ul>
@@ -438,7 +478,7 @@
         <p
           class="text-xl leading-snug font-medium text-balance md:text-[2rem] md:leading-[1.15] lg:text-[2.75rem] lg:leading-[1.1] lg:tracking-[-0.012em]"
         >
-          {reportTitle}
+          {t(reportTitle)}
         </p>
         <p class="mt-1.5 text-sm text-base-content/55 md:mt-3 md:text-base lg:text-lg">
           Finance for Development Lab · 2026
@@ -462,7 +502,7 @@
           </svg>
           <!-- Plain text, no roll (as on main, Sandra 2026-12-21): only the
                outline reacts on hover, turning gold. -->
-          <span>Full report</span>
+          <span>{t({ en: "Full report", fr: "Rapport complet" })}</span>
         </a>
         <a
           href={fdlHref}
@@ -470,7 +510,7 @@
           rel="noopener"
           class="group h-8 cursor-pointer rounded-md bg-base-content/6 px-4 py-1.5 text-center font-display text-sm tracking-wide text-base-content uppercase transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content"
         >
-          <RollText text="More from FDL" />
+          <RollText text={t({ en: "More from FDL", fr: "Plus de FDL" })} />
         </a>
       </div>
     </div>

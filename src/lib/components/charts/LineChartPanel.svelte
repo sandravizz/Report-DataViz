@@ -2,7 +2,7 @@
   import { AnnotationPoint, AnnotationRange, LineChart, Spline } from "layerchart";
   import { curveMonotoneX } from "d3-shape";
   import { xAxisProps, yAxisFor, yTicks, chartPadding, plotXPadding, resolveAnnotations, endLabelAnnotation, halfCenturyTicksOnMobile, defaultYearTicks, yearTickFormat, tooltipHeaderYear, tooltipCard, chartSurface, gridStroke, DESKTOP_MIN } from "$lib/chart-theme";
-  import { formatNumber } from "$lib/format";
+  import { formatNumber, formatPercent, unit } from "$lib/format";
   import { TapTooltip } from "$lib/tapTooltip.svelte.js";
 
   let { pair } = $props();
@@ -23,7 +23,7 @@
   });
 
   // Thousands grouping and at most two decimals — $lib/format.js.
-  const formatValue = (d) => `${formatNumber(d)}${pair.valueSuffix ?? ""}`;
+  const formatValue = (d) => `${formatNumber(d)}${unit(pair.valueSuffix)}`;
   // The ticks the x axis draws: the figure's own list, or one per year
   // (every other on mobile). yearTickFormat reads the ends off this list.
   const xTicks = $derived(

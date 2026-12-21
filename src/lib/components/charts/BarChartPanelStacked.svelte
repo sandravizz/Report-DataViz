@@ -1,7 +1,7 @@
 <script>
   import { AnnotationPoint, BarChart, Labels } from "layerchart";
   import { xAxisProps, barYAxisProps, barChartPadding, yTicks, percentTicks, resolveAnnotations, yearTickFormat, tooltipHeaderYear, tooltipCard, gridStroke, DESKTOP_MIN } from "$lib/chart-theme";
-  import { formatNumber } from "$lib/format";
+  import { formatNumber, formatPercent, unit } from "$lib/format";
   import { TapTooltip } from "$lib/tapTooltip.svelte.js";
   import { lineCallout } from "$lib/data/annotation-presets.js";
   import { ink } from "$lib/colors";
@@ -10,7 +10,7 @@
   let innerWidth = $state(1024);
 
   // Thousands grouping and at most two decimals — $lib/format.js.
-  const formatValue = (d) => `${formatNumber(d)}${pair.valueSuffix ?? ""}`;
+  const formatValue = (d) => `${formatNumber(d)}${unit(pair.valueSuffix)}`;
 
   // Direct labels instead of a legend on desktop (Datawrapper stacked-column
   // guidance, mirrored in the dataviz skill's stacked-bars reference): each
@@ -117,7 +117,7 @@
         yAxis: {
           ...barYAxisProps(namesOnRight, padding),
           ticks: pair.yTicks ?? (pair.percent ? percentTicks : yTicks),
-          format: pair.percent ? "percentRound" : formatValue,
+          format: pair.percent ? formatPercent : formatValue,
         },
         // Gridlines on exactly the y-axis ticks: LayerChart's chart-level Grid
         // otherwise picks its own (fewer) ticks and skips some labelled values.
@@ -128,7 +128,7 @@
           ...tooltipCard(pair.tooltipHeaderFormat ?? tooltipHeaderYear),
           ...(pair.percent
             ? // Series carry share values; a total row (always 100%) is noise.
-              { item: { format: "percentRound" }, hideTotal: true }
+              { item: { format: formatPercent }, hideTotal: true }
             : { item: { format: formatValue } }),
         },
       }}

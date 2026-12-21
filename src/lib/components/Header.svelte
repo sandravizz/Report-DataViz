@@ -4,6 +4,7 @@
   import { cubicIn, quintOut } from "svelte/easing";
   import { HoverGlide } from "$lib/hoverGlide.svelte.js";
   import RollText from "./RollText.svelte";
+  import { lang, setLang, t } from "$lib/lang.svelte.js";
 
   // Hover marks are ink, never an accent colour (as in the place line).
   //
@@ -210,7 +211,32 @@
        cover's logo keeps the left; the place line (lg+) takes the left once
        the cover has gone. -->
   <div class="flex items-center justify-end px-[6vw] py-3 lg:px-6 lg:py-5">
-    <nav class="flex items-center">
+    <nav class="flex items-center gap-2">
+      <!-- THE LANGUAGE SWITCH (findevlab only, 2026-12-21, for the demo):
+           EN | FR as a two-part control in the Index button's soft fill and
+           size, the current language in full ink, the other quiet; gold on
+           hover like the Index. It switches every text in the report
+           ($lib/lang.svelte.js) and keeps the choice in the address
+           (?lang=fr). Clickable over the cover like the Index. -->
+      <div
+        role="group"
+        aria-label="Language"
+        class="pointer-events-auto inline-flex h-6.5 items-center rounded-md bg-base-content/6 p-0.5 lg:h-8"
+      >
+        {#each ["en", "fr"] as code (code)}
+          <button
+            type="button"
+            aria-pressed={lang.v === code}
+            aria-label={code === "en" ? "English" : "Français"}
+            onclick={() => setLang(code)}
+            class="h-full cursor-pointer rounded px-2 font-display text-xs tracking-wide uppercase transition-colors duration-200 hover:bg-accent hover:text-accent-content lg:px-2.5 lg:text-sm {lang.v === code
+              ? 'bg-base-200 text-base-content'
+              : 'text-base-content/55'}"
+          >
+            {code}
+          </button>
+        {/each}
+      </div>
       <!-- FDL's display caps (Kapra) on a SOFT FILL ("option C", 2026-09-29, after
            bleibtgleich.dev's Menu button): ink at 6%, 6px corners, going to
            10% on hover while the word rolls (RollText). The same tint as the
@@ -233,7 +259,7 @@
         <!-- The word at every size — no hamburger on phones (Sandra,
              2026-09-29). Hover and tap wash it accent gold (2026-12-21),
              like the PNG/CSV buttons in FigureFooter.svelte. -->
-        <RollText text="Index" />
+        <RollText text={t({ en: "Index", fr: "Sommaire" })} />
       </button>
     </nav>
   </div>
@@ -302,7 +328,7 @@
         aria-label="Index, back to the cover"
         class="decoration-accent decoration-2 underline-offset-4 hover:underline"
       >
-        Index
+        {t({ en: "Index", fr: "Sommaire" })}
       </a>
     </h2>
 

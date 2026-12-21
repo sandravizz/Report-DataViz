@@ -3,7 +3,7 @@
   import { curveMonotoneX } from "d3-shape";
   import ConnectorRule from "./ConnectorRule.svelte";
   import { xAxisProps, yAxisFor, yTicks, chartPadding, plotXPadding, resolveAnnotations, endLabelAnnotation, areaFillOpacity, halfCenturyTicksOnMobile, defaultYearTicks, yearTickFormat, tooltipHeaderYear, tooltipCard, gridStroke, DESKTOP_MIN } from "$lib/chart-theme";
-  import { formatNumber } from "$lib/format";
+  import { formatNumber, formatPercent, unit } from "$lib/format";
   import { TapTooltip } from "$lib/tapTooltip.svelte.js";
 
   let { pair, active = false, playId = 0 } = $props();
@@ -54,7 +54,7 @@
   );
 
   // Thousands grouping and at most two decimals — $lib/format.js.
-  const formatValue = (d) => `${formatNumber(d)}${pair.valueSuffix ?? ""}`;
+  const formatValue = (d) => `${formatNumber(d)}${unit(pair.valueSuffix)}`;
 
   // Figures whose desktop ticks sit too close for a phone axis (e.g. an
   // extra end-of-series year beside a regular tick) pass a sparser

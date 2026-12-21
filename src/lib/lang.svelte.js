@@ -1,0 +1,53 @@
+// THE REPORT'S LANGUAGE (findevlab only, 2026-12-21, for Sandra's demo):
+// English or French, switched by the EN | FR control in the header. One
+// reactive value the whole page reads; figures, sections and UI strings pick
+// their text from it (see localize below and `fr` on each figure file).
+//
+// The choice lives in the address as ?lang=fr, so the French version can be
+// shared as a link. It is read in +page.svelte's onMount, AFTER hydration:
+// the server always renders English, and switching before hydration would
+// leave the server's text in place.
+export const lang = $state({ v: "en" });
+
+export function setLang(v) {
+  lang.v = v === "fr" ? "fr" : "en";
+  if (typeof window === "undefined") return;
+  document.documentElement.lang = lang.v;
+  const url = new URL(window.location.href);
+  if (lang.v === "fr") url.searchParams.set("lang", "fr");
+  else url.searchParams.delete("lang");
+  history.replaceState(history.state, "", url);
+}
+
+// A UI string: { en, fr } → the current language's text.
+export function t(s) {
+  return typeof s === "string" ? s : (s?.[lang.v] ?? s?.en ?? "");
+}
+
+// A FIGURE in the current language. A figure file carries its English text
+// in place and a `fr` overlay with the French: title, subtitle, description,
+// source, tooltipHeaderFormat as plain overrides; `names` maps an English
+// series key (or end label, or legend label) to its French name; `labels`
+// maps an English annotation label to its French one. A composite figure's
+// panels are localized the same way. English returns the figure untouched.
+const FIELDS = ["title", "subtitle", "subtitleMobile", "description", "source", "tooltipHeaderFormat"];
+export function localize(fig, v = lang.v) {
+  if (v !== "fr" || !fig) return fig;
+  const fr = fig.fr ?? {};
+  const out = { ...fig };
+  for (const f of FIELDS) if (fr[f] !== undefined) out[f] = fr[f];
+  const name = (s) => fr.names?.[s] ?? s;
+  const label = (s) => fr.labels?.[s] ?? s;
+  if (fig.series)
+    out.series = fig.series.map((s) => ({
+      ...s,
+      key: name(s.key),
+      ...(s.endLabel ? { endLabel: name(s.endLabel) } : {}),
+    }));
+  if (fig.legendItems) out.legendItems = fig.legendItems.map((l) => ({ ...l, label: name(l.label) }));
+  const relabel = (list) => list?.map((a) => (a.label ? { ...a, label: label(a.label) } : a));
+  if (fig.annotations) out.annotations = relabel(fig.annotations);
+  if (fig.rangeAnnotations) out.rangeAnnotations = relabel(fig.rangeAnnotations);
+  if (fig.panels) out.panels = fig.panels.map((p) => localize(p, v));
+  return out;
+}

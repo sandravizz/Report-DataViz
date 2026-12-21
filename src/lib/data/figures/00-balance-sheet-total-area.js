@@ -61,6 +61,19 @@ export default {
       },
     }),
   ],
+  // FRENCH (draft, 2026-12-21, for FDL to review) — see localize in
+  // $lib/lang.svelte.js.
+  fr: {
+    title: "Le bilan de l'IDA ne cesse de croître",
+    subtitle: "Actif total de l'IDA, en milliards d'USD, 2017–2025",
+    description:
+      "Le bilan de l'IDA est passé d'environ 197 milliards d'USD en 2017 à 281 milliards en 2025, soit une hausse de plus de 40 % en huit ans.",
+    source: "Source : Finance for Development Lab (2026)",
+    names: { "Total assets": "Actif total" },
+    labels: {
+      [`Biggest yearly growth: +USD ${growth} billion`]: `Plus forte hausse annuelle : +${growth} milliards d'USD`,
+    },
+  },
   // The figure's data file, offered as-is by the CSV button (FigureFooter).
   csv,
   data: rows,

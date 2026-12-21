@@ -118,6 +118,21 @@ export default {
       lineWidth: 2.5,
     },
   ],
+  fr: {
+    title: "Les dons de l'IDA atteignent un cinquième de tous les dons reçus",
+    subtitle: "Part de l'IDA dans l'ensemble des décaissements et des dons reçus par les pays éligibles, 2008–2024",
+    description:
+      "La part de l'IDA dans les dons reçus par les pays éligibles a plus que doublé, d'environ 10 % en 2018 à environ 22 % en 2022, tandis que ses prêts revenaient à 40 % de l'ensemble des décaissements en 2024.",
+    source: "Source : Finance for Development Lab (2026)",
+    names: {
+      "Share of disbursements": "Part des décaissements",
+      "Grants / IDA": "Dons / IDA",
+    },
+    labels: {
+      [`Doubled since ${grantsBase.year.getFullYear()}`]: `Doublé depuis ${grantsBase.year.getFullYear()}`,
+      "Back above 40%": "De nouveau au-dessus de 40\u202f%",
+    },
+  },
   // The figure's data file, offered as-is by the CSV button (FigureFooter).
   csv,
   data: rows,

@@ -40,6 +40,12 @@ export const idaLoansAreaSteps = [
     title: "IDA Loans Back at 40% of All Disbursements",
     description:
       "IDA loans returned to 40% of all disbursements received by eligible countries in 2024 — confirming IDA as their single largest source of concessional finance.",
+    fr: {
+      ...idaLoansArea.fr,
+      title: "Les prêts de l'IDA de nouveau à 40 % de tous les décaissements",
+      description:
+        "En 2024, les prêts de l'IDA sont revenus à 40 % de l'ensemble des décaissements reçus par les pays éligibles, ce qui confirme l'IDA comme leur première source de financement concessionnel.",
+    },
     series: allSeries
       .filter((s) => s.value === "disbursements")
       .map((s) => ({ ...s, drawIn: true })),
@@ -52,6 +58,12 @@ export const idaLoansAreaSteps = [
     title: "IDA Grants Reach a Fifth of All Grants Received",
     description:
       "IDA grants more than doubled their share of all grants received by eligible countries — from ~10% in 2018 to ~22% in 2022 — catching up with the loans' share of disbursements.",
+    fr: {
+      ...idaLoansArea.fr,
+      title: "Les dons de l'IDA atteignent un cinquième de tous les dons reçus",
+      description:
+        "La part de l'IDA dans les dons reçus par les pays éligibles a plus que doublé, d'environ 10 % en 2018 à environ 22 % en 2022, rattrapant la part de ses prêts dans les décaissements.",
+    },
     series: allSeries.map((s) => ({ ...s, drawIn: s.value === "grants" })),
     annotations: [grantsCallout, disbursementsCallout],
     legendItems: allSeries.map(legendItem),

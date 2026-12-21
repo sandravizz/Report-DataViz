@@ -1,5 +1,6 @@
 <script>
   import ChartPanel from "./charts/ChartPanel.svelte";
+  import { lang, setLang, t } from "$lib/lang.svelte.js";
   import DoubleChartPanel from "./charts/DoubleChartPanel.svelte";
   import FigureFooter from "./FigureFooter.svelte";
   import { figureProgress, figureText } from "$lib/figure-progress.js";
@@ -37,7 +38,11 @@
   // pinned scroll range).
   let stepProgress = $derived(progressOverride ?? (activeIndex + 1) / pairs.length);
   let playLabel = $derived(
-    player?.state === "playing" ? "Pause" : player?.state === "ended" ? "Replay" : "Play"
+    player?.state === "playing"
+      ? t({ en: "Pause", fr: "Pause" })
+      : player?.state === "ended"
+        ? t({ en: "Replay", fr: "Rejouer" })
+        : t({ en: "Play", fr: "Lecture" })
   );
 </script>
 
@@ -131,7 +136,7 @@
         <button
           type="button"
           class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-base-content/10 active:bg-base-content/16 lg:hidden"
-          aria-label="Interpretation"
+          aria-label={t({ en: "Interpretation", fr: "Interprétation" })}
           onclick={() => interpretationModal.showModal()}
         >
           <!-- Heroicons bars-3-bottom-left (24px stroke set): three stacked
@@ -226,9 +231,15 @@
         <!-- playId: a replay re-arms the chart's one-shot draw-in. -->
         {#if pair.kind === "double"}
           <!-- Two stacked plots under one title (findevlab's Figures 1 & 2). -->
-          <DoubleChartPanel {pair} />
+          {#key lang.v}
+            <DoubleChartPanel {pair} />
+          {/key}
         {:else}
-          <ChartPanel {pair} active={i === activeIndex && inView} {playId} />
+          <!-- Re-mounted on a language switch, so the axis and tooltip
+               formats ($lib/format) redraw in the new language. -->
+          {#key lang.v}
+            <ChartPanel {pair} active={i === activeIndex && inView} {playId} />
+          {/key}
         {/if}
       </div>
 

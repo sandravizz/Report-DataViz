@@ -71,6 +71,10 @@ const balancePanel = {
   solidWash: false,
   annotations: [],
   rangeAnnotations: [balanceBand],
+  fr: {
+    ...balanceSheetTotalArea.fr,
+    labels: { [`Biggest yearly growth by ${growthPct}pp`]: `Plus forte hausse annuelle : ${growthPct} %` },
+  },
   lineAnnotations: [connectorRule],
 };
 
@@ -85,6 +89,10 @@ const equityPanel = {
   yTicks: [0.25, 0.5, 0.75, 1],
   annotations: [],
   rangeAnnotations: [equityBand],
+  fr: {
+    ...equityShareArea.fr,
+    labels: { [`Declined by ${lastYearDeclinePp}pp`]: `En baisse de ${lastYearDeclinePp} points` },
+  },
   lineAnnotations: [connectorRule],
 };
 
@@ -94,6 +102,12 @@ export default {
   subtitle: balanceSheetTotalArea.subtitle,
   description: `${balanceSheetTotalArea.description} ${equityShareArea.description}`,
   source: balanceSheetTotalArea.source,
+  fr: {
+    title: "Le bilan de l'IDA ne cesse de croître… mais la part des fonds propres recule",
+    subtitle: balanceSheetTotalArea.fr.subtitle,
+    description: `${balanceSheetTotalArea.fr.description} ${equityShareArea.fr.description}`,
+    source: balanceSheetTotalArea.fr.source,
+  },
   // Both plots read the same CSV; the CSV button offers it.
   csv: balanceSheetTotalArea.csv,
   number: "Figures 1 & 2",

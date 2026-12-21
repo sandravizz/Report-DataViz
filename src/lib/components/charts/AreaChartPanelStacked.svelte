@@ -2,7 +2,7 @@
   import { AnnotationPoint, AnnotationRange, AreaChart, Labels } from "layerchart";
   import ConnectorRule from "./ConnectorRule.svelte";
   import { xAxisProps, yAxisFor, yTicks, percentTicks, chartPadding, plotXPadding, resolveAnnotations, areaFillOpacity, defaultYearTicks, yearTickFormat, tooltipHeaderYear, tooltipCard, gridStroke, DESKTOP_MIN } from "$lib/chart-theme";
-  import { formatNumber } from "$lib/format";
+  import { formatNumber, formatPercent, unit } from "$lib/format";
   import { TapTooltip } from "$lib/tapTooltip.svelte.js";
   import { lineCallout } from "$lib/data/annotation-presets.js";
   import { ink } from "$lib/colors";
@@ -11,7 +11,7 @@
   let innerWidth = $state(1024);
 
   // Thousands grouping and at most two decimals — $lib/format.js.
-  const formatValue = (d) => `${formatNumber(d)}${pair.valueSuffix ?? ""}`;
+  const formatValue = (d) => `${formatNumber(d)}${unit(pair.valueSuffix)}`;
   // One tick per year (every other on mobile); yearTickFormat reads the
   // ends off this list.
   const xTicks = $derived(defaultYearTicks(pair.data, pair.xKey, innerWidth));
@@ -110,7 +110,7 @@
         yAxis: {
           ...yAxisFor(directLabelsActive),
           ticks: pair.yTicks ?? (pair.percent ? percentTicks : yTicks),
-          format: pair.percent ? "percentRound" : formatValue,
+          format: pair.percent ? formatPercent : formatValue,
         },
         // Gridlines on exactly the y-axis ticks: LayerChart's chart-level Grid
         // otherwise picks its own (fewer) ticks and skips some labelled values.
@@ -120,7 +120,7 @@
         tooltip: {
           ...tooltipCard(pair.tooltipHeaderFormat ?? tooltipHeaderYear),
           ...(pair.percent
-            ? { item: { format: "percentRound" }, hideTotal: true }
+            ? { item: { format: formatPercent }, hideTotal: true }
             : { item: { format: formatValue } }),
         },
       }}

@@ -13,6 +13,7 @@
      `disclosure` is an optional snippet for report-specific licensing text,
      kept out of the credit line so it stays visually secondary. -->
 <script>
+  import { lang, setLang, t } from "$lib/lang.svelte.js";
   let { disclosure } = $props();
 </script>
 
@@ -37,8 +38,7 @@
          /55 from md (the lowest step that clears 4.5:1), a hairline underline
          that only turns accent on hover. -->
     <p class="inline md:block md:text-xs md:text-base-content/55">
-      Web development and data visualization
-      by
+      {t({ en: "Web development and data visualization by", fr: "Développement web et visualisation de données :" })}
       <a
         href="https://sandraviz.com"
         target="_blank"

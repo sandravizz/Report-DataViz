@@ -94,6 +94,29 @@ export default {
       color: colors.soft,
     },
   ],
+  fr: {
+    title: "L'objectif : maintenir le rythme des décaissements de l'IDA",
+    subtitle: "Décaissements de l'IDA par guichet de financement, en milliards d'USD, IDA17–IDA22",
+    description:
+      "L'ambition de l'IDA est de maintenir un rythme global de décaissements comparable à celui des dix dernières années. La falaise de l'IDA, ce sont des décaissements stables ou en baisse.",
+    source: "Source : Finance for Development Lab (2026)",
+    tooltipHeaderFormat: (d) => {
+      const row = data.find((r) => r.year.getTime() === d.getTime());
+      return row ? row.period.replace("-", " · Année ") : "";
+    },
+    names: {
+      "Concessional loans": "Prêts concessionnels",
+      Concessional: "Concessionnels",
+      "Blended loans": "Prêts mixtes",
+      Blended: "Mixtes",
+      Grants: "Dons",
+      "Non-concessional loans": "Prêts non concessionnels",
+      "Non-concessional": "Non concessionnels",
+    },
+    labels: {
+      "The ambition: sustain the pace of the past decade": "L'ambition : tenir le rythme de la dernière décennie",
+    },
+  },
   // The figure's data file, offered as-is by the CSV button (FigureFooter).
   csv,
   data,

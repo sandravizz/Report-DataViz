@@ -39,6 +39,14 @@ export default {
     { key: "Equity", value: "equityShare", color: colors.accent },
     { key: "Liabilities", value: "liabilitiesShare", color: colors.faint },
   ],
+  fr: {
+    title: "Une part de fonds propres élevée… mais en baisse",
+    subtitle: "Bilan de l'IDA : fonds propres et passifs en part de l'actif total, 2017–2025",
+    description:
+      "L'actif de l'IDA est surtout financé par ses fonds propres, mais leur part recule : de 80 % du bilan en 2017 (89 % en 2018) à 73 % en 2025, tandis que les passifs passaient de 39 à 77 milliards d'USD.",
+    source: "Source : Finance for Development Lab (2026)",
+    names: { Equity: "Fonds propres", Liabilities: "Passifs" },
+  },
   // The figure's data file, offered as-is by the CSV button (FigureFooter).
   csv,
   data: rows,

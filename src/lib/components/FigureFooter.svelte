@@ -3,6 +3,7 @@
   // wordmark stay in one place.
   import { downloadFigureImage } from "$lib/utils/downloadFigure.js";
   import RollText from "./RollText.svelte";
+  import { lang, setLang, t } from "$lib/lang.svelte.js";
 
   let { pair, figureEl, number, progress } = $props();
   let downloading = $state(false);
@@ -125,7 +126,7 @@
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3.5 shrink-0" aria-hidden="true">
         <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v6.19l1.72-1.72a.75.75 0 1 1 1.06 1.06l-3 3a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l1.72 1.72V3.75A.75.75 0 0 1 10 3ZM3.75 13a.75.75 0 0 1 .75.75v1.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-1.5a.75.75 0 0 1 1.5 0v1.5A2.25 2.25 0 0 1 14.75 17h-9.5A2.25 2.25 0 0 1 3 14.75v-1.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
       </svg>
-      <RollText text={downloading ? "Exporting…" : "PNG"} />
+      <RollText text={downloading ? t({ en: "Exporting…", fr: "Export…" }) : "PNG"} />
     </button>
     {#if pair.csv}
       <button type="button" aria-label="Download CSV" class="group inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-base-content/6 px-2 font-sans text-[11px] tracking-wide text-base-content uppercase transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content disabled:cursor-wait disabled:opacity-60 md:text-xs lg:h-7 lg:gap-1.5 lg:px-2.5" onclick={handleCsvDownload}>

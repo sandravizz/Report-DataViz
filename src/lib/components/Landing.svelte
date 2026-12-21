@@ -1,4 +1,5 @@
 <script>
+  import { lang, setLang, t } from "$lib/lang.svelte.js";
   import CoverEngraving from "$lib/components/CoverEngraving.svelte";
 
   // The scroll-down arrow is only an invitation: it fades out the moment the
@@ -171,7 +172,7 @@
       >
         <span
           class="box-decoration-clone bg-accent px-[0.3em] pt-[0.12em] pb-[0.06em] text-accent-content"
-          >IDA 2030: Cliff or no cliff?</span
+          >{t({ en: "IDA 2030: Cliff or no cliff?", fr: "IDA 2030 : falaise ou pas ?" })}</span
         >
       </h1>
       <div class="text-base-content">
@@ -195,14 +196,14 @@
         </p>
         <!-- Publication date, confirmed 2026-09-30. -->
         <p class="mt-1 text-sm text-base-content/65 sm:text-base md:mt-2">
-          October 16, 2026 | Report
+          {t({ en: "October 16, 2026 | Report", fr: "16 octobre 2026 | Rapport" })}
         </p>
       </div>
     </div>
 
     <a
       href="#charts"
-      aria-label="Scroll to content"
+      aria-label={t({ en: "Scroll to content", fr: "Aller au contenu" })}
       class="mt-6 self-start text-base-content/70 transition-opacity duration-300 hover:text-base-content md:mt-8 {scrolled
         ? 'pointer-events-none opacity-0'
         : 'opacity-100'}"
