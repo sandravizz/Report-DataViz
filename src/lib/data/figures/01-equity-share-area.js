@@ -61,5 +61,7 @@ export default {
       },
     }),
   ],
+  // The figure's data file, offered as-is by the CSV button (FigureFooter).
+  csv,
   data: rows,
 };

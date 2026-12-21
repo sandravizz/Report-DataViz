@@ -39,5 +39,7 @@ export default {
     { key: "Equity", value: "equityShare", color: colors.accent },
     { key: "Liabilities", value: "liabilitiesShare", color: colors.faint },
   ],
+  // The figure's data file, offered as-is by the CSV button (FigureFooter).
+  csv,
   data: rows,
 };

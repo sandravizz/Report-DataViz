@@ -18,8 +18,16 @@ const legendItem = (s) => ({ label: s.key, color: s.color });
 
 // Shared scaffold: only the visible series, callouts and the step's own
 // title/description change while scrolling.
+// AUTOPLAY (Sandra, 2026-12-21, from main): the steps play on a timer once
+// the figure is pinned, with a play/pause/replay button, instead of
+// switching with the scroll — see ScrollySection.svelte. The page numbers
+// both steps as one figure. `textDelay`: each step's text waits for the
+// area wipe and its callouts (~1.8s, AreaChartPanelOverlap) before it fades
+// in under the step before (DescriptionColumn).
 const base = {
   ...idaLoansArea,
+  autoplay: true,
+  textDelay: 1900,
 };
 
 // Each step keeps every series introduced so far and flags only the newest

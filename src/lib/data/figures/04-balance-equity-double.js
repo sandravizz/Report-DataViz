@@ -94,6 +94,8 @@ export default {
   subtitle: balanceSheetTotalArea.subtitle,
   description: `${balanceSheetTotalArea.description} ${equityShareArea.description}`,
   source: balanceSheetTotalArea.source,
+  // Both plots read the same CSV; the CSV button offers it.
+  csv: balanceSheetTotalArea.csv,
   number: "Figures 1 & 2",
   kind: "double",
   panels: [balancePanel, equityPanel],

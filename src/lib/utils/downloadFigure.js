@@ -7,12 +7,13 @@ import { getChartSvgString } from "layerchart";
 // base-content is pure black on this theme (see tailwind.css).
 const FONT_FAMILY = "Barlow, sans-serif";
 const INK = "#000000";
-// Alpha matches the page's quiet-text value for this branch's ink, so the
-// exported source line is as legible as the one under the figure.
-// Computed to clear 4.5:1, not copied. See docs/type-rendering.md.
-const MUTED = "rgba(0, 0, 0, 0.55)";
+// Alpha matches the page's quiet-text value for the figure eyebrow and
+// source line (/65), so the exported lines are as legible as on the page.
+// See docs/type-rendering.md.
+const MUTED = "rgba(0, 0, 0, 0.65)";
 const RAIL_TRACK = "rgba(0, 0, 0, 0.1)";
-const BACKGROUND = "#ffffff";
+// The page sets its figures on the report ground (base-200), so the PNG does too.
+const BACKGROUND = "#f5f7f7";
 // Tailwind's `tracking-wide`, which every caption-sized line on the page
 // carries: the figure eyebrow, the source line, the wordmark. Canvas2D
 // letterSpacing is recent (Chrome 99+, Safari 17.4+), so `withTracking` is a
@@ -23,6 +24,49 @@ const BACKGROUND = "#ffffff";
 const TRACKING_WIDE = "0.025em";
 function withTracking(ctx, on) {
   if ("letterSpacing" in ctx) ctx.letterSpacing = on ? TRACKING_WIDE : "0px";
+}
+
+// Fixed export resolution, not the screen's devicePixelRatio: a 2x PNG looks
+// sharp on the retina screen it was made on and soft everywhere it is likely
+// to go next (a slide, a doc, zoomed in a viewer). 4x of a ~700px figure is
+// ~2800px wide, well inside every browser's canvas limit.
+const EXPORT_SCALE = 4;
+
+// An SVG rasterized through `<img>` is sandboxed: it cannot reach the page's
+// web fonts, so the chart's axis and value labels silently fell back to the
+// system sans — a different, blurrier-looking face than the canvas-drawn
+// title above them. The fix is to hand the SVG its own copy of the face:
+// the same Google Fonts stylesheet app.html loads (Barlow), with each face's
+// woff2 inlined as a data URI. Fetched once per page load, then reused.
+// Google serves one @font-face per weight AND unicode subset; all are kept,
+// so accented names still render.
+const FONT_CSS_URL = "https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600&display=block";
+let embeddedFontCss;
+function getEmbeddedFontCss() {
+  embeddedFontCss ??= (async () => {
+    const css = await (await fetch(FONT_CSS_URL)).text();
+    // Keep each @font-face block with its woff2 alone, inlined.
+    const blocks = css.match(/@font-face\s*{[^}]*}/g) ?? [];
+    const out = [];
+    for (const b of blocks) {
+      let src = b.match(/url\(['"]?([^'")]+\.woff2[^'")]*)['"]?\)/)?.[1];
+      if (!src) continue;
+      if (src.startsWith("//")) src = `https:${src}`;
+      const buf = await (await fetch(src)).arrayBuffer();
+      let bin = "";
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      out.push(b.replace(/src:[^;]*;/, `src: url(data:font/woff2;base64,${btoa(bin)}) format("woff2");`));
+    }
+    return out.join("\n");
+  })().catch(() => {
+    // Offline or blocked: export with the fallback face rather than not at all.
+    embeddedFontCss = undefined;
+    return "";
+  });
+  return embeddedFontCss;
 }
 
 // Extra canvas on every side so labels that overflow the SVG's nominal
@@ -49,11 +93,16 @@ function wrapLines(ctx, text, maxWidth) {
 
 // Captures one chart's own `.lc-root-container` as a rasterized image with
 // CAPTURE_BLEED of margin. Returns null for a Canvas-only chart (none here).
-async function captureChartBleed(root, pixelRatio) {
+async function captureChartBleed(root, pixelRatio, fontCss) {
   const svgStr = getChartSvgString(root);
   if (!svgStr) return null;
 
   const svg = new DOMParser().parseFromString(svgStr, "image/svg+xml").documentElement;
+  if (fontCss) {
+    const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+    style.textContent = fontCss;
+    svg.insertBefore(style, svg.firstChild);
+  }
   const width = parseFloat(svg.getAttribute("width"));
   const height = parseFloat(svg.getAttribute("height"));
   const [vx, vy, vw, vh] = (svg.getAttribute("viewBox") ?? `0 0 ${width} ${height}`)
@@ -112,8 +161,8 @@ async function captureChartBleed(root, pixelRatio) {
   // no bleed. Firefox and Safari decode correctly, so the bug reads as
   // Chrome-only.
   //
-  // Returned width/height are CSS units; the caller composites onto a context
-  // already scaled for export. `url` stays live until the caller has drawn:
+  // Returned width/height are CSS units; the caller draws the `<img>` at its
+  // own (already export-scaled) pixel size. `url` stays live until the caller has drawn:
   // revoking it can let the browser evict the decoded frame out from under a
   // later `drawImage`.
   return { img, url, width: outWidth, height: outHeight };
@@ -122,21 +171,23 @@ async function captureChartBleed(root, pixelRatio) {
 // Composites a figure's chart(s) with the report's title/subtitle/source/
 // wordmark text into one downloadable PNG. Chart roots are auto-discovered
 // via LayerChart's `.lc-root-container` marker and redrawn at their original
-// relative position, so this works unmodified for a single chart and the
-// stacked double panel alike.
+// relative position, so this works unmodified for one chart or several.
 export async function downloadFigureImage({
   figureEl,
   number,
   progress,
   title,
   subtitle,
+  legend,
   source,
   filename,
 }) {
-  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+  const dpr = EXPORT_SCALE;
+  const fontCssPromise = getEmbeddedFontCss();
   await Promise.all([
     document.fonts.load(`500 16px "Barlow"`),
     document.fonts.load(`400 16px "Barlow"`),
+    document.fonts.load(`300 16px "Barlow"`),
   ]);
 
   const chartRoots = Array.from(figureEl.querySelectorAll(".lc-root-container"));
@@ -157,8 +208,9 @@ export async function downloadFigureImage({
   const unionBottom = Math.max(...placements.map((p) => p.y + p.height));
   const unionHeight = unionBottom - unionTop;
 
+  const fontCss = await fontCssPromise;
   const captures = await Promise.all(
-    chartRoots.map((root) => captureChartBleed(root, dpr))
+    chartRoots.map((root) => captureChartBleed(root, dpr, fontCss))
   );
 
   const pad = 28;
@@ -197,11 +249,21 @@ export async function downloadFigureImage({
   // the figure number and progress bar shown on screen.
   const numberBlockHeight = number ? numberLineHeight + 12 + railHeight + 16 : 0;
 
+  // The figure's legend (`legend`: [{ label, color }]), one row under the
+  // subtitle as on the page: 10px dots, text-xs light labels.
+  const legendSize = 12;
+  const legendLineHeight = legendSize * 1.4;
+  const legendRowHeight = legendLineHeight;
+  // 20px above the legend, as on the page at lg (ChartDisplay's figure
+  // header: title, 8px, subtitle, 20px, legend).
+  const legendBlockHeight = legend?.length ? 20 + legendRowHeight : 0;
+
   const headerHeight =
     pad +
     numberBlockHeight +
     titleLines.length * titleLineHeight +
-    (subtitleLines.length ? 10 + subtitleLines.length * subtitleLineHeight : 0) +
+    (subtitleLines.length ? 8 + subtitleLines.length * subtitleLineHeight : 0) +
+    legendBlockHeight +
     24;
   const footerHeight = 20 + sourceLines.length * footerLineHeight + 8 + wordmarkSize * 1.4 + pad;
 
@@ -248,11 +310,26 @@ export async function downloadFigureImage({
     y += titleLineHeight;
   }
   if (subtitleLines.length) {
-    y += 10;
+    y += 8;
     ctx.font = `400 ${subtitleSize}px ${FONT_FAMILY}`;
     for (const line of subtitleLines) {
       ctx.fillText(line, pad, y);
       y += subtitleLineHeight;
+    }
+  }
+
+  if (legend?.length) {
+    y += 20;
+    let lx = pad;
+    ctx.font = `300 ${legendSize}px ${FONT_FAMILY}`;
+    for (const item of legend) {
+      ctx.fillStyle = item.color;
+      ctx.beginPath();
+      ctx.arc(lx + 5, y + legendRowHeight / 2, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = INK;
+      ctx.fillText(item.label, lx + 16, y + (legendRowHeight - legendSize) / 2);
+      lx += 16 + ctx.measureText(item.label).width + 16;
     }
   }
 
@@ -262,7 +339,20 @@ export async function downloadFigureImage({
     const p = placements[i];
     const drawX = pad + (p.x - unionLeft) - CAPTURE_BLEED;
     const drawY = headerHeight + (p.y - unionTop) - CAPTURE_BLEED;
-    ctx.drawImage(capture.img, drawX, drawY, capture.width, capture.height);
+    // Drawn 1:1 in device pixels on a whole-pixel origin. getBoundingClientRect
+    // positions are fractional, and a half-pixel offset (or a size off by the
+    // rounding in captureChartBleed) makes drawImage resample the whole chart,
+    // which softens every line and label in it.
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(
+      capture.img,
+      Math.round(drawX * dpr),
+      Math.round(drawY * dpr),
+      capture.img.width,
+      capture.img.height
+    );
+    ctx.restore();
     // Safe now: drawImage is synchronous, so the frame is already committed.
     URL.revokeObjectURL(capture.url);
   }

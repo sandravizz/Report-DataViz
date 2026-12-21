@@ -7,9 +7,10 @@
   import AreaChartPanelOverlap from "./AreaChartPanelOverlap.svelte";
   import AreaChartPanelStacked from "./AreaChartPanelStacked.svelte";
 
-  // `active` = this panel is the current scrolly step. Passed through from
-  // ChartDisplay; only panels with draw-in behavior consume it.
-  let { pair, active = false } = $props();
+  // `active` = this panel is the current scrolly step; `playId` = an autoplay
+  // replay (ScrollySection). Passed through from ChartDisplay; only panels
+  // with draw-in behavior consume them.
+  let { pair, active = false, playId = 0 } = $props();
 </script>
 
 {#if pair.kind === "bar-stacked"}
@@ -19,7 +20,7 @@
 {:else if pair.kind === "area"}
   <AreaChartPanel {pair} />
 {:else if pair.kind === "area-overlap"}
-  <AreaChartPanelOverlap {pair} {active} />
+  <AreaChartPanelOverlap {pair} {active} {playId} />
 {:else if pair.kind === "area-stacked"}
   <AreaChartPanelStacked {pair} />
 {/if}

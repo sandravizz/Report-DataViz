@@ -94,5 +94,7 @@ export default {
       color: colors.soft,
     },
   ],
+  // The figure's data file, offered as-is by the CSV button (FigureFooter).
+  csv,
   data,
 };
