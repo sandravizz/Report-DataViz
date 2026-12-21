@@ -444,7 +444,11 @@
 
     <!-- THE COLOPHON, on the right: title, publisher · year, the buttons. -->
     <div class="relative flex flex-col gap-4 md:w-[34vw] md:gap-8 lg:w-[28vw] lg:gap-10">
-      <div>
+      <!-- Title and publisher line: md and up only. On phones the ending is
+           the pitch and the two buttons, nothing more (Sandra, 2026-12-21:
+           "too much"). A deliberate exception to "never hide content on
+           phones", asked for by name. -->
+      <div class="hidden md:block">
         <!-- Satoshi bold, like the cover title it bookends. -->
         <p
           class="font-serif text-xl leading-snug font-bold text-balance md:text-[2.25rem] md:leading-[1.12] lg:text-[3rem] lg:leading-[1.08] lg:tracking-[-0.01em]"
