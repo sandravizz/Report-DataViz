@@ -36,6 +36,7 @@ Branch columns: **main**, **tmpl** (`template`), **iw**, **kiel**
 | 6 | Bloomberg-style axes: axis line with ticks, full years at the ends, ’yy between | 2026-09-30, fdl | ? | ✓ | | | | ✓ | ✓ | ✓ |
 | 7 | One tooltip card style for every figure (`tooltipCard`) | 2026-11-02, carta | ? | ✓ | | | | | ✓ | ✓ |
 | 8 | Tooltip pins on tap or click (`tapTooltip`) | 2026-11-02, carta | ? | ✓ | | | | | ✓ | ✓ |
+| 30 | LayerChart 2.9.1: the tooltip no longer stays put while the page scrolls (fdl, iw, kiel on 2.0.0-next.65, tmpl on 2.2.0) | 2026-11-10, paris | yes | ✓ | | | | | ✓ | ✓ |
 | 9 | "Same scale / Own scale" switch that eases the y axis | 2026-10-29, carta | ? | | | | | | ✓ | ✓ |
 | 10 | Figures numbered in reading order, each showing its own number | 2026-09-29, fdl | ? | ✓ | | | | ✓ | ✓ | ✓ |
 | 11 | Figure data read from a CSV per figure (`parse-csv`) | 2026-07-09, main | ? | ✓ | | | | ✓ | ✓ | ✓ |
