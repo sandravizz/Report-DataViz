@@ -106,19 +106,19 @@
         {#if player}
           <!-- AUTOPLAY BUTTON (2026-12-21): round, in the PNG/CSV buttons'
                soft fill, accent green on hover or tap. Pause while playing,
-               play when paused, replay at the end. Heroicons 20px solid. -->
+               play otherwise — at the end too, where it replays from the
+               start (Sandra: a circular arrow reads as "reload"). 32px, 36px
+               at lg. Heroicons 20px solid. -->
           <button
             type="button"
-            class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content lg:size-7"
+            class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content lg:size-9"
             aria-label={playLabel}
             title={playLabel}
             onclick={player.toggle}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="size-3.5">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="size-4 lg:size-[1.125rem]">
               {#if player.state === "playing"}
                 <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
-              {:else if player.state === "ended"}
-                <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z" clip-rule="evenodd" />
               {:else}
                 <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
               {/if}
