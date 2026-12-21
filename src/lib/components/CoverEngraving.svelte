@@ -351,6 +351,11 @@
     // covers it.
     const [fx, fy] = map.toXY(FIG.u, FIG.feet);
     const [, hy] = map.toXY(FIG.u, FIG.head);
+    // Only when the figure is in this crop (2026-12-21): the chapter bands
+    // engrave other parts of the photo, and with the figure off the canvas
+    // the tag's "keep inside" rule below still pulled a stray 2030 tag onto
+    // the top edge.
+    if (fx < 0 || fx > W || fy < 0 || hy > H) return;
     const fh = fy - hy;
     const fw = Math.max(2.2, fh * 0.22);
     ctx.fillStyle = accent;
