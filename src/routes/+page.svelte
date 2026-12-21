@@ -105,7 +105,13 @@
       const id = chapter.id ?? `chapter-${i + 1}`;
       const subchapters = chapter.subchapters.map((sub, k) => {
         // Locked chapters are not rendered, so they take no figure numbers.
-        const number = (c) => (chapter.locked ? c : { ...c, number: `Figure ${++figureCount}` });
+        // The steps of an AUTOPLAY figure are one figure: a step that follows
+        // another autoplay step keeps its number (Sandra, 2026-12-21:
+        // "Figure 3" throughout, not 3, 4, 5).
+        const number = (c, j, list) =>
+          chapter.locked
+            ? c
+            : { ...c, number: `Figure ${c.autoplay && list[j - 1]?.autoplay ? figureCount : ++figureCount}` };
         const charts = sub.charts.map(number);
         // Each passage's figure run numbers its anchors on from the runs
         // before it (anchorOffset), so the rail's `-chart-<j>` ids hold.
@@ -400,7 +406,7 @@
     aria-label="End of report"
     class="relative flex flex-1 flex-col justify-end gap-8 px-[6vw] pt-24 pb-10 font-sans text-white md:flex-row md:py-20 md:items-center md:justify-between md:gap-12"
   >
-    <!-- PHONES (2026-12-21, Sandra: "far too long"): tighter gaps, a 48px
+    <!-- PHONES (2026-12-21, Sandra: "far too long"): tighter gaps, a 64px
          portrait, 14px copy and a smaller title below md — nothing dropped;
          md and up unchanged. pt-24 keeps the top clear of the fixed header.
          THE PITCH (Sandra, 2026-12-16): the portrait and the text of the old
@@ -412,7 +418,7 @@
         <img
           src="/sandra-portrait.jpg"
           alt="Portrait of Sandra"
-          class="size-12 rounded-full object-cover md:size-20"
+          class="size-16 rounded-full object-cover md:size-20"
         />
         <p class="mt-3 text-sm leading-[1.55] md:mt-5 md:text-base md:leading-[1.6] lg:text-lg">
           I'm Sandra, a data visualization designer and developer. I build interactive,

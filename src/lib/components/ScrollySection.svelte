@@ -236,7 +236,7 @@
        screen with a plain scrollIntoView({ block: "start" }) — no scroll maths
        duplicated in the caller. ChapterRail links its hover panel to these and
        reads their positions to tell which figure is showing. -->
-  {#each pairs as pair, i (pair.number ?? i)}
+  {#each pairs as pair, i (i)}
     <div
       id="{sectionId}-chart-{i + anchorOffset}"
       data-chart-anchor

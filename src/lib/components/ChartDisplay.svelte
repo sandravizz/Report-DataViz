@@ -173,18 +173,31 @@
            and the chart always starts the same distance below whatever the
            header ends on. -->
       <div class="mb-10 lg:mb-12">
-        <div class="font-sans text-base leading-snug font-medium text-base-content md:text-lg lg:text-xl lg:leading-normal">
-          {pair.title}
+        <!-- ONE HEIGHT FOR EVERY STEP (Sandra, 2026-12-21): every step's
+             title (and subtitle) is laid in the same grid cell, only this
+             step's visible, so the block is as tall as the LONGEST of them —
+             a step whose title wraps to two lines no longer pushes the chart
+             down or shrinks it. -->
+        <div class="grid font-sans text-base leading-snug font-medium text-base-content md:text-lg lg:text-xl lg:leading-normal">
+          {#each pairs as other, k (k)}
+            <div class="col-start-1 row-start-1 {k === i ? '' : 'invisible'}" aria-hidden={k !== i}>
+              {other.title}
+            </div>
+          {/each}
         </div>
-        <div class="mt-1 font-sans text-xs text-base-content md:text-sm lg:mt-2">
+        <div class="mt-1 grid font-sans text-xs text-base-content md:text-sm lg:mt-2">
           <!-- `pair.subtitleMobile`: a figure's own phone subtitle, swapped
                at md. -->
-          {#if pair.subtitleMobile}
-            <span class="md:hidden">{pair.subtitleMobile}</span>
-            <span class="hidden md:inline">{pair.subtitle}</span>
-          {:else}
-            {pair.subtitle}
-          {/if}
+          {#each pairs as other, k (k)}
+            <div class="col-start-1 row-start-1 {k === i ? '' : 'invisible'}" aria-hidden={k !== i}>
+              {#if other.subtitleMobile}
+                <span class="md:hidden">{other.subtitleMobile}</span>
+                <span class="hidden md:inline">{other.subtitle}</span>
+              {:else}
+                {other.subtitle}
+              {/if}
+            </div>
+          {/each}
         </div>
         {#if pair.legendItems}
           <!-- Manual legend for charts whose series list would make a useless
