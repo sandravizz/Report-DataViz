@@ -180,7 +180,11 @@
              down or shrinks it. -->
         <div class="grid font-sans text-base leading-snug font-medium text-base-content md:text-lg lg:text-xl lg:leading-normal">
           {#each pairs as other, k (k)}
-            <div class="col-start-1 row-start-1 {k === i ? '' : 'invisible'}" aria-hidden={k !== i}>
+            <!-- self-center: a shorter title sits in the MIDDLE of the room
+                 the longest one sets, not at its top, so the spare space is
+                 split above and below instead of all opening up over the
+                 subtitle (Sandra, 2026-12-21). -->
+            <div class="col-start-1 row-start-1 self-center {k === i ? '' : 'invisible'}" aria-hidden={k !== i}>
               {other.title}
             </div>
           {/each}
