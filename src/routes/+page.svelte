@@ -321,10 +321,12 @@
       <!-- THE CHAPTER DIVIDER: a band of the cover photo, a different crop
            per chapter, darkened most on the left where the title sits. NOT a
            full screen like the cover: under half a screen, so it marks the
-           turn of a chapter without stopping the read. -->
+           turn of a chapter without stopping the read. The title is
+           centred in the band at every size (2026-12-21: on phones it sat at
+           the bottom, too low). -->
       <div
         data-chapter-opener
-        class="relative flex min-h-[44svh] items-end overflow-hidden bg-night px-[6vw] py-16 text-white md:items-center lg:min-h-[46vh]"
+        class="relative flex min-h-[44svh] items-center overflow-hidden bg-night px-[6vw] py-16 text-white lg:min-h-[46vh]"
       >
         <img
           src="/cover.jpg"
