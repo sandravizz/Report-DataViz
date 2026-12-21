@@ -6,12 +6,13 @@ already settled, so a new report starts from them instead of re-deriving them.
 
 ## The branch model
 
-`main` is the living template: it keeps evolving and every improvement lands
-here first. A delivered report is frozen on its own branch (`iw`,
-`kiel-institute`, `findevlab`, `iea`, …), each with its own Vercel project and
-link. Branches are copies, not imports — the components are duplicated per
-branch, so a shared improvement is applied branch by branch. `template` is the
-SandraViz portfolio version.
+Each report lives on its own branch (`main` = the Global Justice report,
+`findevlab`, `carta-demo`, `paris-demo`, `iw`, `kiel-institute`, `template`),
+each with its own Vercel project and link; `iea` is retired. Branches are
+copies, not imports — the components are duplicated per branch, so a shared
+improvement is applied branch by branch. Which branch has which improvement is
+tracked in [improvements.md](improvements.md); a new report starts from the
+branch with the most ticks.
 
 Consequence: anything reusable is written as a **portable doc** in `docs/`, and
 that doc travels with the change to each branch it is applied to.
@@ -19,48 +20,56 @@ that doc travels with the change to each branch it is applied to.
 ## Layout
 
 **Text is as tall as its text; figures are exactly one screen.** This is the
-core rhythm and it is not negotiable. A chapter block is never `min-h-screen` —
+core rhythm and it is not negotiable. A text block is never `min-h-screen` —
 a three-paragraph chapter is taller than a screen, a one-paragraph chapter is
 much shorter, and nothing is padded out to fill space it does not need. Only the
 figure surface pins: `sticky top-0 h-screen` in `ScrollySection.svelte`.
 
-**One breakpoint for the scrolly system: `lg` (1024px).** Below it the reader
-gets the stacked mobile layout, above it the pinned figure with its description
-column. Every part of the system keys to the same line — chart, rail,
-description column, chart chrome — so nothing changes shape at a width where
-something else has not. The only exception is the Landing and Footer hero
-blocks, which use `md` (768px) so an iPad gets the row layout.
+**One breakpoint for the scrolly system: `lg` (87.5rem = 1400px), in rem.**
+Below it the reader gets the stacked layout with the Interpretation button,
+above it the pinned figure with its description column. `chart-theme.js`'s
+`DESKTOP_MIN` must match it. Breakpoints are written in rem, never px:
+Tailwind v4 cannot order a px breakpoint against its rem ones, and `md:` then
+silently beats `lg:`.
 
-**The chart sits at 40%, not centred.** `left-[40%]` with the description
-column starting at `calc(40% + 464px)` (`ChartDisplay.svelte`,
-`DescriptionColumn.svelte`). The asymmetry is what gives the annotation column
-room without squeezing the plot.
+**The figure and its description are a centred pair** (lg+): the figure takes
+what the 16rem description column leaves, up to 1280px, with 40px gaps —
+`--fig-w`, `--fig-left`, `--desc-left` in `tailwind.css`.
 
-## Surfaces and the fade
+## Surfaces
 
-Two surfaces alternate down the page: the **chapter ground** (`base-100`) and
-the **white figure surface**. The fade between them is painted as a gradient in
-the chapter block's own background, never as a spacer div — see the comment
-above `textSurface()` in `+page.svelte`. A band element can only lengthen the
-fade by lengthening the *gap*; as a background the ramp costs no height at all,
-so it can be as long as it likes with the text still sitting directly above its
-figure. The stops are percentages, so the ramp scales with the chapter.
+**One ground everywhere**: text blocks and pinned figures both sit on
+`base-200`. Line casings, label halos (`chartSurface`) and the PNG export's
+background use the same colour, so nothing shows a seam. Dark bands — the
+cover, the chapter dividers, the ending screen — are the only other grounds.
 
-**Section backgrounds are never `lg:`-scoped.** A chapter's ground colour must
-be the same on a phone as on a desktop, and must match the Footer's tint.
-Scoping it to `lg` leaves mobile readers on a different-coloured page.
+**Section backgrounds are never `lg:`-scoped.** A section's ground colour must
+be the same on a phone as on a desktop. Scoping it to `lg` leaves mobile
+readers on a different-coloured page.
+
+## Page structure
+
+Cover → Highlights (a short summary, as tall as its text) → chapters → ending
+screen + footer. A chapter opens on a **divider band** under half a screen
+tall, then its sub-chapters: a text block, then that block's figure run.
+Chapter → sub-chapter → figure is the hierarchy; sub-chapter titles are
+optional. **A report ends on text**, never on a pinned figure straight into
+the ending screen.
 
 ## Chrome
 
-**The header is `absolute`, never `fixed` or `sticky`** — on every branch, no
-exceptions. It belongs to the cover and scrolls away with it, leaving the
-figures a clean full viewport. It is `z-20`, under the rail's `z-40`.
+**The header is fixed and holds only the Index button.** Transparent with
+white controls over the cover and the ending screen, a `base-200` bar
+everywhere else. The cover carries the publisher's logo and links itself.
 
-**The chapter rail is desktop-only** (`hidden lg:block`), lives in the *left*
-gutter — the right belongs to the description column — and is hidden over the
-Landing and the Footer. Charts get no dot of their own; they appear only nested
-inside the hover panel, under their chapter. State model and dot styling:
-[chapter-nav-states.md](chapter-nav-states.md).
+**The Index is a full-page sheet**: a native `<dialog>` opened with
+`showModal()`, dropping down like a blind, listing chapters and their
+sub-chapters (or figures) numbered 1.0, 1.1… The same at every size, the word
+"Index" on phones too. Its title links back to the cover.
+
+**The place line** (`ChapterRail.svelte`, lg+) sits beside the Index button
+and names the current chapter (› sub-chapter); it hides over the cover, the
+chapter bands and the ending.
 
 **The accent dot cursor belongs to the cover, and nowhere else.**
 `CursorDot.svelte`, mounted once at the top of `+page.svelte`, replaces the
@@ -77,22 +86,15 @@ that branch's cover — the dot is whatever reads there, the halo is always the
 accent at 35%. Table of what each branch uses, and why:
 [cursor-dot.md](cursor-dot.md).
 
-**The Table of Contents is a `<details>`, never a focus-driven dropdown.**
-daisyUI's focus version holds its panel open with `:focus-within`, so on a phone
-the first tap anywhere else is spent blurring the trigger and never reaches what
-is under it — which is what made the cover's credit links need two taps and read
-as blocked by the menu. `<details>` has no focus to spend, and daisyUI excludes
-it from the closed-state rule because the element hides its own content. Restore
-outside-tap closing with a `pointerdown` listener in the **capture** phase,
-which closes the panel without consuming the tap.
-
 **The landing fits one screen.** Cover type is sized against `vh` as well as
-`vw` so it never pushes past the fold, and it does not repeat a logo the header
-is already showing.
+`vw` so it never pushes past the fold.
 
-**The footer stays minimal**: the pitch block only. No client nav links, no
-source or credit line, no decorative mark. These are demos, and the footer's job
-is the pitch.
+**The ending screen** is one screen with the footer: the report's title,
+publisher and year, a "Full report" and a "More from …" button. On `main` the
+pitch (portrait and text) sits beside it on the left.
+
+**The footer is a slim bottom bar**: content credit left, production credit
+right, no logo.
 
 ## Colour
 
@@ -119,15 +121,11 @@ grey and the relationship to the accent is lost, above it the hue starts
 arriving before the words. Hold the hue, cut the chroma, drop the lightness a
 step to buy back the contrast.
 
-**Two filled controls, one device.** The PNG button and the Interpretation
-button both wear the accent as a *fill* — `bg-accent/25` at rest, full accent on
-hover, the glyph one step stronger than the label — so the report has exactly
-one way of saying "this is a control". Links take the accent as a *rule*
-instead: a 1px underline at caption size, 2px in running text. Whether the
-hover keeps `text-base-content` or flips to `text-accent-content` is measured
-per branch, never inferred from the hue — `kiel-institute`'s saturated orange
-keeps the ink at 6.1:1 while white reaches only 2.9:1, and `iw`'s blue is the
-other way round: [figure-footer-controls.md](figure-footer-controls.md).
+**Buttons speak two words.** A hairline OUTLINE means download (the PNG | CSV
+split button, Full report); a SOFT FILL — ink at 6% — means opens something
+(Index, Interpretation, More from …). Labels roll letter by letter on hover
+(`RollText`). Links take the accent as a *rule* instead: a 2px underline in
+running text. Details: [figure-footer-controls.md](figure-footer-controls.md).
 
 ## Type
 
@@ -150,8 +148,8 @@ black to 8.5:1, turning a quiet caption into near-body-weight grey. Compute the
 smallest alpha clearing 4.5:1 against the surface the text sits on, round up to
 the nearest 5. Controls stay one step above the captions beside them.
 
-**Running text is the strongest ink on the page.** The chapter paragraphs, the
-Interlude and the Footer pitch carry no alpha where the alpha was costing them:
+**Running text is the strongest ink on the page.** The chapter paragraphs and
+the pitch carry no alpha where the alpha was costing them:
 `/80` beside a full-strength `DescriptionColumn` had the short annotation
 reading stronger than the passage. The tell is selection — if a passage reads
 better highlighted, it is under-inked. Measured per branch, not copied: below
@@ -172,6 +170,15 @@ the main way these charts drift apart from each other.
 **Digitized values draw, they do not claim.** A series pixel-traced off a source
 PDF is good enough to render the shape of the chart. Every *number* that appears
 in the copy comes from the source text, never off the trace.
+
+**Axes, Bloomberg style.** The x axis is an ink line with a short tick under
+each label; year labels are full at the ends and ’yy between (on `main`,
+century years are full too). Y labels sit on top of their gridlines; the y
+axis changes side only when Sandra names the axis and the side. Gridlines are
+the ink at 10%.
+
+**Tooltips pin on tap or click** (`tapTooltip.svelte.js`), in one card style
+(`tooltipCard`), so they work on phones.
 
 **Thousands take a comma.** 4,590, not 4590 — as the source PDF and the
 report copy write it. Axis labels, value labels and tooltips get it from

@@ -224,38 +224,9 @@
 </LineChart>
 {/snippet}
 
-{#if pair.legendItems}
-  <!-- Manual legend for charts whose series list would make a useless one
-       (e.g. figure 2's eight identical gray region lines): the figure supplies
-       a few {label, color} entries summarizing the groupings. No left padding:
-       it lines up with the figure title and subtitle, flush with the panel's
-       left edge, rather than with the data inside the y labels' strip.
-
-       Positioned absolutely at `bottom-full` rather than as a flex row above
-       the chart, for two reasons: in flow it ate ~30px off the plot, so a
-       figure with a legend was visibly shorter than every figure without one;
-       and out of flow it can sit in the air ChartDisplay already leaves under
-       the subtitle (mb-10/lg:mb-20) instead of pushing the plot down. Nothing
-       else lives in that gap. Being DOM rather than SVG, it is invisible to
-       the PNG export's chart capture, so downloadFigure.js redraws it onto the
-       canvas from these same `pair.legendItems` entries — change the shape of
-       an entry here and it has to change there too. -->
-  <div class="relative flex min-w-0 flex-1 flex-col">
-    <div class="absolute inset-x-0 bottom-full mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-light lg:mb-8">
-      {#each pair.legendItems as item (item.label)}
-        <div class="flex items-center gap-1.5">
-          <span class="size-2.5 shrink-0 rounded-full" style:background-color={item.color}></span>
-          <span>{item.label}</span>
-        </div>
-      {/each}
-    </div>
-    <div class="min-h-0 flex-1">
-      {@render chart()}
-    </div>
-  </div>
-{:else}
-  {@render chart()}
-{/if}
+<!-- The legend (`pair.legendItems`) is drawn by ChartDisplay, in the figure
+     header under the subtitle. -->
+{@render chart()}
 
 <style>
   /* Draw-in for scrolly reveal — see docs/scrolly-line-draw-in.md for the

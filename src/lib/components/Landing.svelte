@@ -79,11 +79,22 @@
        and 65% at the foot to settle the meta lines. -->
   <div class="absolute inset-0 bg-linear-to-b from-black/50 via-black/55 to-black/65"></div>
 
-  <!-- The publisher's corner: social links, then the logo linking to the
-       source report. Same row height as the fixed header's bar (50px, 72px
-       at lg) so the logo sits level with the Index button on the left.
-       Shown on phones too (never hide content), the icons a step smaller. -->
-  <div class="absolute inset-x-0 top-0 z-10 flex h-[50px] items-center justify-end gap-3 px-[6vw] text-white sm:gap-5 lg:h-[4.5rem] lg:gap-8 lg:px-6">
+  <!-- The publisher's row (Sandra, 2026-12-17: logo LEFT, as main's header
+       had it): the logo linking to the source report on the left, the social
+       links on the right, just before the fixed header's Index button —
+       which sits at the right end of this same row. The right padding
+       reserves the button's room (its width + a gap: ~5rem on phones, ~7rem
+       at lg). Same row height as the header's bar (50px, 72px at lg) so
+       everything sits on one line. Shown on phones too (never hide
+       content), the icons a step smaller. -->
+  <div class="absolute inset-x-0 top-0 z-10 flex h-[50px] items-center justify-between gap-3 pr-[calc(6vw+5rem)] pl-[6vw] text-white lg:h-[4.5rem] lg:pr-[calc(1.5rem+7rem)] lg:pl-6">
+    <a
+      href="https://globaljusticeproject.wid.world/insight/summary/"
+      class="shrink-0 hover:opacity-70"
+      aria-label="Global Justice Project — source report"
+    >
+      <img src="/gjp-logo-accent.svg" alt="Global Justice Project" class="h-8 w-auto lg:h-11" />
+    </a>
     <div class="flex items-center gap-3 sm:gap-4">
       {#each socials as social (social.href)}
         <a
@@ -99,13 +110,6 @@
         </a>
       {/each}
     </div>
-    <a
-      href="https://globaljusticeproject.wid.world/insight/summary/"
-      class="shrink-0 hover:opacity-70"
-      aria-label="Global Justice Project — source report"
-    >
-      <img src="/gjp-logo-accent.svg" alt="Global Justice Project" class="h-8 w-auto lg:h-11" />
-    </a>
   </div>
 
   <div

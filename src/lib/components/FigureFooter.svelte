@@ -46,9 +46,8 @@
         progress,
         title: pair.title,
         subtitle: pair.subtitle,
-        // A figure-level legend (composite figures, DoubleChartPanel) is
-        // page markup, not chart SVG, so it is handed over to be drawn.
-        // On this report the legend is LineChartPanel's `legendItems` row.
+        // The legend (`legendItems`, ChartDisplay's figure header) is page markup,
+        // not chart SVG, so it is handed over to be drawn.
         legend: pair.legendItems ?? null,
         source: `${pair.source}${pair.sourceNote ?? ""}`,
         filename: downloadName(pair, "png"),

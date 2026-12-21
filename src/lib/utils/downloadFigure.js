@@ -169,8 +169,7 @@ async function captureChartBleed(root, pixelRatio, fontCss) {
 // Composites a figure's chart(s) with the report's title/subtitle/source/
 // wordmark text into one downloadable PNG. Chart roots are auto-discovered
 // via LayerChart's `.lc-root-container` marker and redrawn at their original
-// relative position, so this works unmodified for a single chart and the
-// stacked double panel alike.
+// relative position, so this works unmodified for one chart or several.
 export async function downloadFigureImage({
   figureEl,
   number,
@@ -202,28 +201,9 @@ export async function downloadFigureImage({
       height: rect.height,
     };
   });
-  // Text the page sets in HTML between the charts — a composite figure's
-  // panel names (DoubleChartPanel marks them `data-export-label`) — drawn
-  // at its on-screen position with its on-screen type.
-  // A hidden label (grouped bar panels write their names inside the plot,
-  // where the SVG export already carries them) is skipped.
-  const labels = Array.from(figureEl.querySelectorAll("[data-export-label]")).filter((el) => el.getClientRects().length > 0).map((el) => {
-    const rect = el.getBoundingClientRect();
-    const style = getComputedStyle(el);
-    return {
-      text: el.textContent.trim(),
-      x: rect.left - containerRect.left,
-      y: rect.top - containerRect.top,
-      height: rect.height,
-      font: `${style.fontWeight} ${style.fontSize} ${FONT_FAMILY}`,
-      lineHeight: parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.4,
-      fontSize: parseFloat(style.fontSize),
-    };
-  });
-  const blocks = [...placements, ...labels];
-  const unionLeft = Math.min(...blocks.map((p) => p.x));
-  const unionTop = Math.min(...blocks.map((p) => p.y));
-  const unionBottom = Math.max(...blocks.map((p) => p.y + p.height));
+  const unionLeft = Math.min(...placements.map((p) => p.x));
+  const unionTop = Math.min(...placements.map((p) => p.y));
+  const unionBottom = Math.max(...placements.map((p) => p.y + p.height));
   const unionHeight = unionBottom - unionTop;
 
   const fontCss = await fontCssPromise;
@@ -271,26 +251,16 @@ export async function downloadFigureImage({
   // subtitle as on the page: 10px dots, text-xs light labels.
   const legendSize = 12;
   const legendLineHeight = legendSize * 1.4;
-  // The scale switch on the legend row (DoubleChartPanel marks it
-  // `data-export-scale`): both states named, the active one on its soft
-  // fill, read off the live buttons so the PNG shows the scale on screen.
-  const scaleButtons = Array.from(
-    figureEl.querySelectorAll("[data-export-scale] button")
-  ).map((el) => ({
-    text: el.textContent.trim(),
-    active: el.getAttribute("aria-pressed") === "true",
-  }));
-  const scaleButtonHeight = 20;
-  const legendRowHeight = scaleButtons.length
-    ? Math.max(legendLineHeight, scaleButtonHeight)
-    : legendLineHeight;
-  const legendBlockHeight = legend?.length || scaleButtons.length ? 14 + legendRowHeight : 0;
+  const legendRowHeight = legendLineHeight;
+  // 20px above the legend, as on the page at lg (ChartDisplay's figure
+  // header: title, 8px, subtitle, 20px, legend).
+  const legendBlockHeight = legend?.length ? 20 + legendRowHeight : 0;
 
   const headerHeight =
     pad +
     numberBlockHeight +
     titleLines.length * titleLineHeight +
-    (subtitleLines.length ? 10 + subtitleLines.length * subtitleLineHeight : 0) +
+    (subtitleLines.length ? 8 + subtitleLines.length * subtitleLineHeight : 0) +
     legendBlockHeight +
     24;
   const footerHeight = 20 + sourceLines.length * footerLineHeight + 8 + wordmarkSize * 1.4 + pad;
@@ -338,7 +308,7 @@ export async function downloadFigureImage({
     y += titleLineHeight;
   }
   if (subtitleLines.length) {
-    y += 10;
+    y += 8;
     ctx.font = `400 ${subtitleSize}px ${FONT_FAMILY}`;
     for (const line of subtitleLines) {
       ctx.fillText(line, pad, y);
@@ -346,11 +316,11 @@ export async function downloadFigureImage({
     }
   }
 
-  if (legend?.length || scaleButtons.length) {
-    y += 14;
+  if (legend?.length) {
+    y += 20;
     let lx = pad;
     ctx.font = `300 ${legendSize}px ${FONT_FAMILY}`;
-    for (const item of legend ?? []) {
+    for (const item of legend) {
       ctx.fillStyle = item.color;
       ctx.beginPath();
       ctx.arc(lx + 5, y + legendRowHeight / 2, 5, 0, Math.PI * 2);
@@ -359,35 +329,6 @@ export async function downloadFigureImage({
       ctx.fillText(item.label, lx + 16, y + (legendRowHeight - legendSize) / 2);
       lx += 16 + ctx.measureText(item.label).width + 16;
     }
-
-    // Right-aligned like the page: h-5 px-1.5 buttons, 2px apart, 4px
-    // corners; active = ink at 6% fill + full ink, the other at 55% ink.
-    const buttonPadX = 6;
-    const buttonGap = 2;
-    const widths = scaleButtons.map((b) => ctx.measureText(b.text).width + buttonPadX * 2);
-    let bx = pad + textWidth - widths.reduce((a, w) => a + w, 0) - buttonGap * (widths.length - 1);
-    const by = y + (legendRowHeight - scaleButtonHeight) / 2;
-    scaleButtons.forEach((b, k) => {
-      if (b.active) {
-        ctx.fillStyle = "rgba(31, 40, 29, 0.06)";
-        ctx.beginPath();
-        ctx.roundRect(bx, by, widths[k], scaleButtonHeight, 4);
-        ctx.fill();
-      }
-      ctx.fillStyle = b.active ? INK : "rgba(31, 40, 29, 0.55)";
-      ctx.fillText(b.text, bx + buttonPadX, by + (scaleButtonHeight - legendSize) / 2);
-      bx += widths[k] + buttonGap;
-    });
-  }
-
-  ctx.fillStyle = INK;
-  for (const label of labels) {
-    ctx.font = label.font;
-    ctx.fillText(
-      label.text,
-      pad + (label.x - unionLeft),
-      headerHeight + (label.y - unionTop) + (label.lineHeight - label.fontSize) / 2
-    );
   }
 
   for (let i = 0; i < placements.length; i++) {

@@ -19,7 +19,6 @@ export default {
   source:
     "Sources & series: gjp.wid.world (F1)",
   sourceUrl: "https://gjp.wid.world",
-  number: "Figure 1",
   kind: "bar-horizontal",
   xKey: "region",
   yKey: "eurPerMonth",

@@ -5,7 +5,7 @@
   import { HoverGlide } from "$lib/hoverGlide.svelte.js";
   import RollText from "./RollText.svelte";
 
-  // Hover marks are ink, never an accent colour (as in ChapterRail).
+  // Hover marks are ink, never an accent colour (as in the place line).
   //
   // `sections` is the chapter list from +page.svelte, the same array the
   // chapter rail gets: `{ id, title, subchapters: [{ id, title, charts }] }`.
@@ -15,8 +15,9 @@
   // so the second tier is never empty.
   let { sections = [] } = $props();
 
-  // The Table of Contents is a FULL-PAGE SHEET, not a dropdown (after
-  // silverlinings.bio's Index): clicking the trigger lays the contents over
+  // The Index is a FULL-PAGE SHEET, not a dropdown (after silverlinings.bio's
+  // Index; it replaced main's "Table of Contents" dropdown on 2026-12-16):
+  // clicking the trigger lays the contents over
   // the whole page as one large, numbered list — the report's structure read
   // at a glance, rather than a small menu pinned to a corner.
   //
@@ -189,7 +190,7 @@
      from that height: ChartDisplay's
      top-[4.5rem] and h- calc, +page.svelte's scroll-mt-20. -->
 <!-- At lg the place line (ChapterRail.svelte: chapter › sub-chapter) sits
-     on this bar beside the Index button, and the pinned figures start right
+     at the left of this bar, the Index button at the right, and the pinned figures start right
      under the bar (ChartDisplay's lg:top-[4.75rem]). -->
 <!-- While transparent over the cover the bar lets clicks through
      (pointer-events-none), so the cover's logo and social links under it
@@ -198,11 +199,14 @@
   bind:this={bar}
   class="fixed inset-x-0 top-0 z-20 transition-colors duration-200 {overCover ? 'pointer-events-none bg-transparent' : 'bg-base-200'}"
 >
-  <!-- Side margins: px-[6vw] below lg, so the Index button starts exactly
+  <!-- Side margins: px-[6vw] below lg, so the Index button ends exactly
        where the figures and text do — those are w-[88vw] centred, i.e. 6vw
        each side. At lg the figure layout changes, and the header keeps its
        24px. -->
-  <div class="flex items-center px-[6vw] py-3 lg:px-6 lg:py-5">
+  <!-- The Index button sits on the RIGHT (Sandra, 2026-12-17), so the
+       cover's logo keeps the left; the place line (lg+) takes the left once
+       the cover has gone. -->
+  <div class="flex items-center justify-end px-[6vw] py-3 lg:px-6 lg:py-5">
     <nav class="flex items-center">
       <!-- Display caps (Satoshi) on a SOFT FILL ("option C", 2026-09-29, after
            bleibtgleich.dev's Menu button): ink at 6%, 6px corners, going to
@@ -214,7 +218,7 @@
            input field, the frame weaker than its contents.
            SAME BOX AS THE PNG BUTTON (2026-09-30): h-8 px-4. py-1.5 stays
            and the button stays NOT flex: the word sits on its baseline in
-           the 20px line, which puts Kapra's caps low in the box. Centring it
+           the 20px line, which puts the caps low in the box. Centring it
            (inline-flex items-center) lifted them visibly. -->
       <button
         type="button"

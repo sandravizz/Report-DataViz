@@ -61,7 +61,7 @@ export const gridStroke = gridLine;
 const Y_LABEL_ROOM = 36;
 // Space end labels need to the right of the last data point. Phones get
 // less — width is scarce there.
-export function endLabelSpace(innerWidth) {
+function endLabelSpace(innerWidth) {
   return innerWidth < DESKTOP_MIN ? 52 : 80;
 }
 
@@ -122,14 +122,6 @@ export function yearTickFormat(ticks) {
     if (year === first || year === last || year % 100 === 0) return String(year);
     return `’${String(year % 100).padStart(2, "0")}`;
   };
-}
-
-// Tooltip header for a time x axis: the year alone. The x values are Dates
-// pinned to 1 January, so LayerChart's default header spells that out
-// ("1 January 2035"). Values that aren't Dates (categorical bars) pass
-// through untouched, so a panel can hand this to every tooltip it renders.
-export function tooltipHeaderYear(d) {
-  return d instanceof Date ? String(d.getFullYear()) : d;
 }
 
 // TOOLTIP CARD (paris-demo, ported 2026-12-16): one type size, weight and

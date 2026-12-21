@@ -1,5 +1,10 @@
 # Bug: Tooltip freezes on screen when scrolling on mobile
 
+> **Status on `main` (2026-12-16):** worked around. Tooltips no longer hover
+> on touch: they pin on a tap and go on the next tap elsewhere
+> (`src/lib/tapTooltip.svelte.js`), so they are on at every size again. The
+> upstream bug below is kept as the record of why they were desktop-only.
+
 **Package:** `layerchart`
 **Version:** `2.0.0-next.65`
 **Affected file:** `dist/components/tooltip/TooltipContext.svelte`

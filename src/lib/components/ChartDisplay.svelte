@@ -123,30 +123,50 @@
         ></div>
       </div>
 
-      <div class="mb-1 font-sans text-base leading-snug font-medium text-base-content md:text-lg lg:mb-2 lg:text-xl lg:leading-normal">
-        {pair.title}
-      </div>
-      <!-- The double figure pulls its half-height plots closer to the
-           subtitles so each plot gets the reclaimed height; single figures
-           keep the roomier gap. The double gap still fits its two-line band
-           label, which overhangs the plot top by ~26px. -->
-      <div class="mb-10 font-sans text-xs text-base-content md:text-sm lg:mb-12 lg:text-sm">
-        <!-- `pair.subtitleMobile`: a figure's own phone subtitle, for what
-             the phone layout leaves out (figure 7 names left/right bar
-             there, as phones drop its year row). Swaps at md, the same
-             width the panels drop that row. -->
-        {#if pair.subtitleMobile}
-          <span class="md:hidden">{pair.subtitleMobile}</span>
-          <span class="hidden md:inline">{pair.subtitle}</span>
-        {:else}
-          {pair.subtitle}
+      <!-- THE FIGURE HEADER, one block with FIXED gaps (Sandra, 2026-12-17:
+           "a certain padding always after title, subtitle"):
+             title
+             ↕ 4px (8px at lg)    subtitle
+             ↕ 16px (20px at lg)  legend, when the figure has `legendItems`
+             ↕ 40px (48px at lg)  the chart
+           The legend used to sit absolutely inside the gap under the
+           subtitle, so on desktop it touched the subtitle; it is in flow now
+           and the chart always starts the same distance below whatever the
+           header ends on. -->
+      <div class="mb-10 lg:mb-12">
+        <div class="font-sans text-base leading-snug font-medium text-base-content md:text-lg lg:text-xl lg:leading-normal">
+          {pair.title}
+        </div>
+        <div class="mt-1 font-sans text-xs text-base-content md:text-sm lg:mt-2">
+          <!-- `pair.subtitleMobile`: a figure's own phone subtitle, swapped
+               at md. -->
+          {#if pair.subtitleMobile}
+            <span class="md:hidden">{pair.subtitleMobile}</span>
+            <span class="hidden md:inline">{pair.subtitle}</span>
+          {:else}
+            {pair.subtitle}
+          {/if}
+        </div>
+        {#if pair.legendItems}
+          <!-- Manual legend for charts whose series list would make a useless
+               one (figure 2's eight grey region lines): a few {label, color}
+               entries. DOM, not chart SVG, so downloadFigure.js redraws it
+               from the same entries for the PNG. -->
+          <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-xs font-light lg:mt-5">
+            {#each pair.legendItems as item (item.label)}
+              <div class="flex items-center gap-1.5">
+                <span class="size-2.5 shrink-0 rounded-full" style:background-color={item.color}></span>
+                <span>{item.label}</span>
+              </div>
+            {/each}
+          </div>
         {/if}
       </div>
 
       <div class="flex min-h-0 flex-1 gap-6">
         <!-- `active` drives LineChartPanel's one-shot line draw-in
              (docs/scrolly-line-draw-in.md). -->
-        <ChartPanel {pair} active={i === activeIndex && inView} progress={progressOf(i)} />
+        <ChartPanel {pair} active={i === activeIndex && inView} />
       </div>
 
       <FigureFooter {pair} figureEl={figureRefs[i]} number={pair.number} progress={stepProgress} />

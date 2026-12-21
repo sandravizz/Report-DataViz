@@ -1,48 +1,17 @@
 <script>
-  // THE PLACE LINE (paris-demo, Sandra 2026-11-14, "option E" of the index
-  // studies): the rail described below is GONE from the left side, so the
-  // pinned figure can use the page's whole width. What is left of it is one
-  // line beside the Index button: the current chapter › the current
-  // sub-chapter. No figure in it (the figure names itself right below) and
-  // no list: the Index sheet lists every chapter and sub-chapter. Each of
-  // the two names jumps to its own start. All the scroll logic below is the
-  // rail's, unchanged; the notes on the rail's look are history.
+  // THE PLACE LINE (from paris-demo, 2026-11-14; on main since 2026-12-16):
+  // one line at the left of the header bar, desktop only (lg+), naming where the
+  // reader is: the current chapter, and › the current sub-chapter when it
+  // has a title. Each name jumps to its own start. No figure in it (the
+  // figure names itself right below) and no list: the Index sheet lists
+  // everything. It replaces the old left-hand chapter rail, whose scroll
+  // logic it keeps; the file keeps the rail's name.
   //
-  // CHAPTER RAIL (2026-09-29). The Index sheet in the header is the report's
-  // outline (chapters and sub-chapters). This rail is its complement: it is
-  // ALWAYS open on the CURRENT chapter — its title, every sub-chapter in it,
-  // and every figure with its full title — so wherever the reader is, the
-  // figures around them are one click away. Scroll into another chapter
-  // (either direction) and the rail swaps to that chapter.
-  //
-  // Nothing is revealed on hover any more, so there is no expand/collapse
-  // and none of the hover-shiver machinery the old dot rail needed.
-  //
-  // Desktop only (lg+): the LEFT side column of the symmetric layout —
-  // same width (--side-w) and same gap from the centred figure as the
-  // description column on the right. Geometry lives in styles/tailwind.css.
-  // The rail is 2.5rem narrower than the description (--rail-w). Its text is
-  // pinned to the WINDOW EDGE 24px in — the header's px-6, so it lines up
-  // under the header logo — not to the figure. (The nav itself sits at left-3
-  // with px-3 of its own, so the hover block has room either side of the
-  // text inside the nav's scroll clip.) It is not tied to the figure: it is surrounding information,
-  // and should read as page furniture rather than sit beside the chart. On
-  // wide screens that opens more white space between rail and figure than
-  // --side-gap; at 1400 the figure still starts ~130px clear of it.
-  //
-  // NO RED: dots and labels are ink. The CURRENT place is marked DISCREETLY
-  // — /85 ink against the rest at /55, and a figure's dot filled in a light
-  // grey (/38) at the same size as the others. No bold, no black, no size
-  // jump: a heavy marker pulled the eye off the figure and the description
-  // (2026-09-29). /55 is the lowest step that clears 4.5:1 on white.
-  // Hover: the shared gliding block (lib/hoverGlide.svelte.js), the same as
-  // the Index sheet, in place of the old 1px underline. Text goes to /90 and
-  // a figure's dot shrinks to a /55 point.
+  // Ink only, never an accent: the current sub-chapter at /85, the chapter
+  // at /65, full ink on hover.
   //
   // `sections` is the chapter list from +page.svelte:
-  // `{ id, title, subchapters: [{ id, title, charts, allCharts }] }` —
-  // allCharts is every figure in the sub-chapter, including those after a
-  // heading-less passage, so the rail lists them under the one sub-chapter.
+  // `{ id, title, subchapters: [{ id, title, charts, allCharts }] }`.
   let { sections = [] } = $props();
 
   // Every sub-chapter, flattened, with the index of its chapter.
@@ -56,12 +25,8 @@
 
   let showRail = $state(false);
   let nav = $state(null);
-  // Id of the pinned figure's anchor (`<sub-chapter id>-chart-<step>`), or
-  // null between figures. Read off ScrollySection's anchors rather than
-  // redoing its progress maths.
-  let activeChart = $state(null);
 
-  // Everything the rail shows is derived from one scroll tick of live
+  // Everything the line shows is derived from one scroll tick of live
   // getBoundingClientRect() reads — nothing cached, so nothing goes stale.
   $effect(() => {
     const firstEl = document.getElementById(sections[0]?.id);
@@ -127,7 +92,6 @@
           }
         }
       }
-      activeChart = anchor ? anchor.id : null;
 
       // Current sub-chapter. While a figure is pinned it is the figure's
       // owner (its anchor id minus the step), whichever direction the reader
@@ -173,13 +137,14 @@
 
 <!-- THE PLACE LINE (see the top of the script). `inert` takes it out of the
      tab order and the accessibility tree while it is hidden; opacity alone
-     does neither. Beside the Index button: the header's 24px margin + the
-     button (~78px) + 14px = left-[7.25rem]; as tall as the header bar
-     (4.5rem), so the words sit on the button's line. Above the header
+     does neither. On the LEFT of the header bar, on its 24px margin (left-6),
+     with the Index button at the right end (2026-12-17); the max-width keeps
+     it clear of the button. As tall as the header bar (4.5rem), so the words
+     sit on the button's line. Above the header
      (z-20), under the Index sheet. -->
 <nav
   bind:this={nav}
-  class="fixed top-0 left-[7.25rem] z-30 hidden h-[4.5rem] max-w-[calc(100vw-9rem)] items-center gap-2 font-sans text-sm transition-opacity duration-200 lg:flex {showRail
+  class="fixed top-0 left-6 z-30 hidden h-[4.5rem] max-w-[calc(100vw-9rem)] items-center gap-2 font-sans text-sm transition-opacity duration-200 lg:flex {showRail
     ? 'opacity-100'
     : 'pointer-events-none opacity-0'}"
   aria-label="Where you are in the report"
