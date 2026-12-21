@@ -252,7 +252,7 @@
 
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue("--color-base-content").trim() || "#000";
-    const accent = css.getPropertyValue("--color-accent").trim() || "#ae7709";
+    const accent = css.getPropertyValue("--color-accent").trim() || "#2f7a56";
     const ground = css.getPropertyValue("--color-base-200").trim() || "#f5f7f7";
 
     // Soft vignette so the engraving dissolves into the ground at the foot

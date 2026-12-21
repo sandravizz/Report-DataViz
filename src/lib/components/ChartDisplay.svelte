@@ -111,7 +111,7 @@
              name for screen readers. -->
         {#if player}
           <!-- AUTOPLAY BUTTON (2026-12-21): round, in the PNG/CSV buttons'
-               soft fill, accent gold on hover or tap. Pause while playing,
+               soft fill, accent green on hover or tap. Pause while playing,
                play otherwise — at the end too, where it replays from the
                start (Sandra: a circular arrow reads as "reload"). 28px on
                phones and tablets, the SAME size as the Interpretation button

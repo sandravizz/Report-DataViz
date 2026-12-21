@@ -111,7 +111,7 @@
        +page.svelte wears the same style but stays h-8 everywhere, to pair
        with "More from SandraViz". -->
   <!-- 2026-12-21: TWO SOFT-FILL BUTTONS in the Index button's style (Sandra:
-       no grey stroke). Ink at 6% fill, no outline, accent gold on hover or
+       no grey stroke). Ink at 6% fill, no outline, accent green on hover or
        tap, label rolls (RollText). Each carries its own download glyph, so
        the arrow belongs to both actions, not to PNG alone. Replaces the
        outlined split control of 2026-11-10. -->

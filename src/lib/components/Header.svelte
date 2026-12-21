@@ -214,7 +214,7 @@
     <nav class="flex items-center gap-2">
       <!-- THE LANGUAGE SWITCH (findevlab only, 2026-12-21, for the demo):
            EN | FR as a two-part control in the Index button's soft fill and
-           size, the current language in full ink, the other quiet; gold on
+           size, the current language in full ink, the other quiet; green on
            hover like the Index. It switches every text in the report
            ($lib/lang.svelte.js) and keeps the choice in the address
            (?lang=fr). Clickable over the cover like the Index. -->
@@ -257,7 +257,7 @@
         class="group pointer-events-auto h-6.5 cursor-pointer rounded-md px-3 py-1 font-display text-xs tracking-wide lg:h-8 lg:px-4 lg:py-1.5 lg:text-sm uppercase transition-colors duration-200 bg-base-content/6 text-base-content hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content"
       >
         <!-- The word at every size — no hamburger on phones (Sandra,
-             2026-09-29). Hover and tap wash it accent gold (2026-12-21),
+             2026-09-29). Hover and tap wash it accent green (2026-12-21),
              like the PNG/CSV buttons in FigureFooter.svelte. -->
         <RollText text={t({ en: "Index", fr: "Sommaire" })} />
       </button>

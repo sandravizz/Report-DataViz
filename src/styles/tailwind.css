@@ -44,7 +44,7 @@
   --color-primary-content: #ffffff;
   --color-secondary: #709899;
   --color-secondary-content: #ffffff;
-  --color-accent: #ae7709; /* deepened FDL gold — see `accent` in src/lib/colors.js */
+  --color-accent: #2f7a56; /* deepened FDL green (was gold until 2026-12-21) — see `accent` in src/lib/colors.js */
   --color-accent-content: #ffffff;
   /* NOT WORN BY ANY CONTROL since 2026-09-29: the PNG and Interpretation
      buttons became hairline outlines in base-content (see FigureFooter.svelte)

@@ -105,7 +105,7 @@
   <div class="absolute inset-x-0 top-20 bottom-0">
     {#key wide}
       <!-- THE CURVE (option C, 2026-12-21): the whole drawn shape, a slope
-           rising to the right and dropping sheer at the gold 2030 marker. A
+           rising to the right and dropping sheer at a green 2030 marker. A
            portrait phone sees a slice of it, centred on the drop so the
            marker stays in view. -->
       <CoverEngraving
@@ -113,7 +113,7 @@
         motif="curve"
         crop={{ x: 0, y: 0, w: 2000, h: 1329 }}
         focusU={wide ? 0.5 : 0.6}
-        label="Line engraving of a slope that rises to the right and drops sheer at a gold 2030 marker"
+        label="Line engraving of a slope that rises to the right and drops sheer at a green 2030 marker"
         fade={{ left: 0.03, top: 0.03, bottom: 0.12 }}
         onready={() => (engraved = true)}
       />
@@ -167,13 +167,13 @@
       <!-- Sized against vh as well as vw so the cover always fits one screen.
            The block sits TOP-LEFT (2026-12-21, with the curve), on the empty
            paper above the slope, and the image itself is left untouched:
-             · the title is a small GOLD PLATE — white on accent bars, one per
+             · the title is a small ACCENT PLATE (green since 2026-12-21) — white on accent bars, one per
                line (box-decoration-clone), in Kapra Regular, the same language
                as the 2030 tag. White on the accent is ~3.9:1, which passes for
-               large type only, so only the title goes on gold;
+               large type only, so only the title goes on the accent;
              · the byline is plain ink. It used to be white with an ink outline
                to stand on the photo's dark fjord; on bare paper it needs
-               neither. The authors carry the gold rule always. -->
+               neither. The authors carry the accent rule always. -->
       <h1
         class="font-display text-[clamp(1.6rem,min(7.5vw,5svh),2.25rem)] leading-[1.45] font-normal text-balance lg:text-[clamp(1.75rem,min(2.6vw,5vh),2.5rem)]"
       >

@@ -123,7 +123,12 @@ export const ink = "#000000";
 // the rust's pull. 3.9:1 on the white figure, 3.6:1 on the chapter ground —
 // clears 3:1 for marks, rules and focus rings. Not a text ink below 18px bold.
 // (2026-09-30)
-export const accent = "#ae7709";
+// GREEN SINCE 2026-12-21 (Sandra: the gold "looks odd"; picked from five
+// options, after dark slate was ruled out because it would sit at the same
+// lightness as Figure 4's dark grey line). FDL's secondary green #618e78
+// deepened to #2f7a56: "growth" without alarm, ~5:1 on the ground, so it
+// carries a line, a rule and white text on a filled button.
+export const accent = "#2f7a56";
 
 export const colors = {
   accent, //               the series the chapter is about
