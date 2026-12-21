@@ -110,17 +110,15 @@
       intro:
         "IDA is the largest source of concessional finance for the world's poorest countries: its loans represent 40% of all disbursements to eligible countries, and its grants around 20% of all grants they receive (Figure 4).",
       subchapters: [
-        // The two reveal steps of Figure 4, one per sub-chapter for the test.
-        // Each step is a complete figure, so each still draws on its own.
+        // Figure 4's two steps (loans, then grants) share ONE sub-chapter
+        // since 2026-12-21: they AUTOPLAY as one figure (ScrollySection), so
+        // they must sit in one figure run. They were split across two
+        // sub-chapters as a test of the three-layer Index; the two titles
+        // and placeholder ledes are joined here.
         {
-          title: "Loans: 40% of Disbursements",
+          title: "Loans and Grants",
           intro: "Lorem ipsum dolor sit amet, consectetur adipiscing elit — sed do eiusmod tempor incididunt ut labore.",
-          charts: [figures.idaLoansAreaSteps[0]],
-        },
-        {
-          title: "Grants: A Fifth of All Grants",
-          intro: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.",
-          charts: [figures.idaLoansAreaSteps[1]],
+          charts: figures.idaLoansAreaSteps,
         },
         {
           // Text-only on purpose: the report must END ON TEXT, never on a
@@ -145,7 +143,13 @@
     return chapters.map((chapter, i) => {
       const id = `chapter-${i + 1}`;
       const subchapters = chapter.subchapters.map((sub, k) => {
-        const number = (c) => ({ ...c, number: `Figure ${++figureCount}` });
+        // The steps of an AUTOPLAY figure are one figure: a step that follows
+        // another autoplay step keeps its number (from main, 2026-12-21:
+        // "Figure 4" throughout, not 4, 5).
+        const number = (c, j, list) => ({
+          ...c,
+          number: `Figure ${c.autoplay && list[j - 1]?.autoplay ? figureCount : ++figureCount}`,
+        });
         const charts = sub.charts.map(number);
         // Each passage's figure run numbers its anchors on from the runs
         // before it (anchorOffset), so the rail's `-chart-<j>` ids hold.
@@ -158,9 +162,45 @@
         const allCharts = [...charts, ...passages.flatMap((p) => p.charts)];
         return { body: LOREM, ...sub, charts, passages, allCharts, id: `${id}-${k + 1}` };
       });
-      return { ...chapter, id, subchapters };
+      return { ...chapter, id, num: i + 1, subchapters };
     });
   }
+
+
+  // THE HIGHLIGHTS (from main, 2026-12-21): a short summary between the
+  // cover and the first chapter, one item per chapter. DRAFT for Sandra and
+  // FDL to review: each line restates its chapter's own copy, one number at
+  // most (report-copy skill). Phones and tablets show them as a bulleted
+  // list; from lg they run as three columns. Each lead-in links to the
+  // sub-chapter that tells the same story at length.
+  const highlights = [
+    {
+      title: "A growing balance sheet",
+      text: "IDA's balance sheet has grown by more than 40% since 2017, and borrowing finances a growing share of it.",
+      href: "#chapter-1-1",
+    },
+    {
+      title: "Cliff or no cliff",
+      text: "The ambition is to keep disbursing at the pace of the past decade; the alternative is flat or falling disbursements.",
+      href: "#chapter-2-1",
+    },
+    {
+      title: "The largest fund for poor countries",
+      text: "IDA is the poorest countries' largest source of concessional finance, with around 40% of all they receive.",
+      href: "#chapter-3-1",
+    },
+  ];
+
+  // THE CHAPTER BANDS (from main, 2026-12-21): each chapter opens on its
+  // own crop of the cover engraving, in turn — findevlab's stand-in for
+  // main's photo crops. Crops are in photo px of the 2000×1329 source
+  // (CoverEngraving.svelte): the fjord, the cliff with the figure and its
+  // 2030 tag (the chapter on IDA's future), the open water.
+  const chapterCrops = [
+    { crop: { x: 0, y: 300, w: 1100, h: 600 }, focusU: 0.5 },
+    { crop: { x: 900, y: 150, w: 1100, h: 650 }, focusU: 0.6 },
+    { crop: { x: 200, y: 650, w: 1600, h: 679 }, focusU: 0.5 },
+  ];
 
   // ONE GROUND EVERYWHERE (2026-09-29). Text and pinned figures both sit on
   // base-200, the near-white teal (#f5f7f7). There used to be a white figure
@@ -172,29 +212,46 @@
 <!-- A text block's lede and body, shared by a sub-chapter and its
      heading-less passages. -->
 {#snippet copy(text)}
+              {#if text.stat}
+                <!-- THE BIG NUMBER (from main): one figure a text block opens
+                     on, with what it counts on the line below and its source
+                     in the quiet tier. tabular-nums so the digits sit evenly.
+                     Not used yet. -->
+                <p class="mb-8 text-center md:mb-12 lg:mb-16">
+                  <span
+                    class="block text-[3.5rem] leading-none font-semibold tracking-[-0.02em] tabular-nums text-base-content sm:text-[5rem] lg:text-[7rem]"
+                  >
+                    {text.stat.value}
+                  </span>
+                  <span class="mt-3 block text-[1.0625rem] leading-snug text-base-content/90 md:mt-4 md:text-[1.375rem]">
+                    {text.stat.label}
+                  </span>
+                  {#if text.stat.note}
+                    <span class="mt-1 block text-sm text-base-content/55">{text.stat.note}</span>
+                  {/if}
+                </p>
+              {/if}
               {#if text.intro}
-                <!-- The lede: one tier above the body, full ink, tight
-                     leading — the line that says what the sub-chapter is
-                     about. Rendered as HTML so it can carry a
+                <!-- The lede: one tier above the body from md, full ink,
+                     tight leading. On phones it is set exactly as the body
+                     (from main, 2026-12-21), so a phone shows two text styles,
+                     title and body. Rendered as HTML so it can carry a
                      `mark.accent-mark`; the strings are editorial copy from
                      this file, nothing fetched or user-supplied. -->
                 <p
-                  class="text-[1.375rem] leading-snug text-base-content/90 lg:text-[1.625rem]"
+                  class="text-[1.0625rem] leading-[1.6] text-base-content/80 md:text-[1.375rem] md:leading-snug md:text-base-content/90 lg:text-[1.625rem]"
                 >
                   {@html text.intro}
                 </p>
               {/if}
-              <!-- Body copy. Leading 1.6 on phones, 1.85 from md (2026-09-30):
-                   1.85 suits the full ~65-character desktop measure, but on a
-                   phone's ~35-character lines it read as loose, the lines
-                   drifting apart (compare Reuters' mobile stories, ~1.6).
-                   The /80 stays: base-content is #000000 on this
+              <!-- Body copy: 17px with 1.6 leading on phones, 18px with 1.85
+                   from md. The /80 stays: base-content is #000000 on this
                    branch and house style rules out pure black under
                    long-form reading (docs/type-rendering.md rule 4). -->
               {#each text.body ?? [] as paragraph, j (j)}
                 <p
-                  class="text-lg leading-[1.6] text-base-content/80 md:leading-[1.85] {j === 0 && text.intro
-                    ? 'mt-8'
+                  class="text-[1.0625rem] leading-[1.6] text-base-content/80 md:text-lg md:leading-[1.85] {j === 0 && text.intro
+                    ? 'mt-6 md:mt-8'
                     : j > 0
                       ? 'mt-6'
                       : ''}"
@@ -236,9 +293,10 @@
   Skip to the report
 </a>
 
-<!-- Header and rail take the SAME chapter list and split the job: the Index
-     sheet is the outline (chapters and sub-chapters), the left rail (lg+)
-     always shows the CURRENT sub-chapter and its figures. -->
+<!-- Header and place line take the SAME chapter list and split the job: the
+     Index sheet is the outline (chapters and sub-chapters), the place line
+     at the left of the header bar names the CURRENT chapter › sub-chapter
+     (from main, 2026-12-21; it replaced the left-hand figure rail). -->
 <Header {sections} />
 <ChapterRail {sections} />
 
@@ -251,87 +309,117 @@
   <Landing />
 
   <div id="charts"></div>
-  {#each sections as section, i (section.id)}
-    <!-- Chapter text is NOT pinned and NOT sized to the viewport: only the
-         figure surface in ScrollySection sticks. This is long-form copy, so
-         the block is exactly as tall as its own paragraph — you scroll until
-         the text ends and the next section begins, and nothing is padded out
-         to fill a screen it does not need.
-         It used to be `lg:h-[140vh]` on the section with a
-         `lg:sticky lg:h-screen lg:overflow-y-auto` box inside, which pinned a
-         short chapter in the middle of an otherwise empty screen and gave
-         every chapter the same height regardless of how much it said. Ported
-         from main; see docs/house-style.md. -->
-    <!-- The <section> now wraps the whole chapter, its figures included: one
-         text block per sub-chapter, each followed by its own figure run. The
-         chapter's title opens the FIRST sub-chapter's block rather
-         than sitting in a block of its own, so two grounds never stack
-         with a seam between them. -->
-    <section id={section.id} class="font-sans text-base-content">
-      {#each section.subchapters as sub, k (sub.id)}
-      <!-- data-surface marks the sub-chapter's text block; ChapterRail reads
-           it to tell which sub-chapter the reader is in. -->
-      <div class="bg-base-200" data-surface="text">
-        <!-- Report-style text block, after the Silver Linings reference:
-             a centred display title per chapter, a centred underlined
-             sub-chapter title under it, then a lede one tier bigger than the
-             body and the body copy itself. Everything shares one centred
-             column; the lede and body keep a ~65-character measure inside it.
-             py-16/lg:py-28 sets the air above and below the copy directly —
-             the block is natural height (see docs/house-style.md). -->
-        <div class="mx-auto w-[88vw] max-w-200 py-16 lg:py-28">
-          <!-- The chapter title is the one piece of display type in the
-               report body: 32px climbing to 52px, leading 1.06 and a hair of
-               negative tracking so a two-line title reads as one object. -->
-          {#if k === 0}
-          <h2
-            class="text-center text-[2rem] leading-[1.06] font-semibold tracking-[-0.012em] text-balance sm:text-[2.5rem] lg:text-[3.25rem]"
-          >
-            {section.title}
-          </h2>
-          {/if}
 
-          <!-- Sub-chapter title: centred and underlined like a running
-               subtitle under the chapter title. Under a chapter opening it
-               gets a large gap so it reads as the start of a part, not a
-               second line of the title. The id is on this wrapper so a TOC
-               jump lands on the sub-chapter title; scroll-mt keeps air above. -->
-          <div
-            id={sub.id}
-            class="scroll-mt-20 lg:scroll-mt-24 {k === 0 ? 'mt-12 lg:mt-20' : ''}"
-          >
-            <h3
-              class="text-center text-2xl leading-tight font-medium text-balance underline decoration-1 underline-offset-[0.2em] lg:text-[2rem]"
+  <!-- HIGHLIGHTS (from main, 2026-12-21): between the cover and the first
+       chapter. QUIET on purpose: a heading, then a plain bulleted list, each
+       item a bold lead-in running into its sentence, at the body copy's
+       size. From lg the section takes the page width, the highlights
+       running as three columns, each under a hairline. As tall as its text,
+       little air above and below. -->
+  <section aria-labelledby="highlights" class="bg-base-200 font-sans text-base-content">
+    <div class="mx-auto w-[88vw] max-w-[40rem] py-8 md:py-10 lg:max-w-[80rem] lg:py-12">
+      <h2
+        id="highlights"
+        class="text-[2rem] leading-[1.06] font-semibold tracking-[-0.012em] sm:text-[2.5rem] lg:text-[3rem]"
+      >
+        Highlights
+      </h2>
+      <ul
+        class="mt-6 list-disc space-y-4 pl-5 text-[1.0625rem] leading-[1.6] text-base-content/80 marker:text-base-content md:mt-8 md:space-y-5 md:text-lg md:leading-[1.7] lg:mt-12 lg:grid lg:list-none lg:grid-cols-3 lg:gap-x-10 lg:space-y-0 lg:pl-0 lg:text-base lg:leading-[1.65]"
+      >
+        {#each highlights as h (h.title)}
+          <li class="pl-1 lg:block lg:border-t lg:border-base-content/15 lg:pt-5 lg:pl-0">
+            <a
+              href={h.href}
+              class="font-semibold text-base-content decoration-accent decoration-2 underline-offset-[0.2em] hover:underline lg:mb-2 lg:block"
+              >{h.title}<span class="lg:hidden">:</span></a
             >
-              {sub.title}
-            </h3>
+            {h.text}
+          </li>
+        {/each}
+      </ul>
+    </div>
+  </section>
 
-            <div class="mx-auto mt-10 max-w-[40rem] lg:mt-14">
-              {@render copy(sub)}
+  {#each sections as section, i (section.id)}
+    {@const band = chapterCrops[i % chapterCrops.length]}
+    <!-- The <section> wraps the whole chapter, its figures included: one text
+         block per sub-chapter, each followed by its own figure run. Text is
+         as tall as its text (docs/house-style.md); only the figure surface in
+         ScrollySection sticks. -->
+    <section id={section.id} class="font-sans text-base-content">
+      <!-- THE CHAPTER BAND (from main, 2026-12-21): under half a screen, so
+           it marks the turn of a chapter without stopping the read. A crop of
+           the cover engraving, a different one per chapter, and the chapter
+           title over it as the cover's gold plate (Kapra on accent bars, one
+           per line). The engraving is never dimmed or boxed for the title
+           (as on the cover): the plate carries its own ground. Centred
+           vertically at every size. -->
+      <div class="relative flex min-h-[44svh] items-center overflow-hidden bg-base-200 px-[6vw] py-16 lg:min-h-[46vh]">
+        <div class="absolute inset-0" aria-hidden="true">
+          <CoverEngraving
+            lens
+            crop={band.crop}
+            focusU={band.focusU}
+            fade={{ top: 0.15, bottom: 0.15, left: 0.04, right: 0.04 }}
+            label="Line engraving, a detail of the cover"
+          />
+        </div>
+        <h2
+          class="relative max-w-[18ch] font-display text-[1.625rem] leading-[1.45] font-normal text-balance sm:text-[2.25rem] lg:text-[3rem]"
+        >
+          <span
+            class="box-decoration-clone bg-accent px-[0.3em] pt-[0.12em] pb-[0.06em] text-accent-content"
+            >{section.title}</span
+          >
+        </h2>
+      </div>
+      {#each section.subchapters as sub (sub.id)}
+        <!-- data-surface marks the sub-chapter's text block; ChapterRail
+             reads it to tell which sub-chapter the reader is in. -->
+        <div class="bg-base-200" data-surface="text">
+          <!-- PHONES (from main): no padding below copy that a figure follows
+               (the figure screen opens with its own air); text before a
+               chapter band or the ending keeps pb-14. -->
+          <div class="mx-auto w-[88vw] max-w-200 pt-14 lg:py-28 {sub.charts.length > 0 ? 'pb-0' : 'pb-14'}">
+            <!-- The id is on this wrapper so an Index jump lands on the
+                 sub-chapter title; scroll-mt keeps it clear of the fixed
+                 header. -->
+            <div id={sub.id} class="scroll-mt-20 lg:scroll-mt-24">
+              <!-- Sub-chapter title: centred and underlined, findevlab's
+                   running subtitle. -->
+              <h3
+                class="text-center text-xl leading-tight font-medium text-balance underline decoration-1 underline-offset-[0.2em] md:text-2xl lg:text-[2rem]"
+              >
+                {sub.title}
+              </h3>
+
+              <div class="mx-auto mt-6 max-w-[40rem] md:mt-10 lg:mt-14">
+                {@render copy(sub)}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      {#if sub.charts.length > 0}
-        <ScrollySection pairs={sub.charts} sectionId={sub.id} chapterId={section.id} />
-      {/if}
-      {#each sub.passages as passage, p (p)}
-        <!-- A passage: the sub-chapter's copy continuing between two figures,
-             same column and air as the block above, no heading. -->
-        <div class="bg-base-200" data-surface="text">
-          <div class="mx-auto w-[88vw] max-w-[40rem] py-16 lg:py-28">
-            {@render copy(passage)}
-          </div>
-        </div>
-        {#if passage.charts.length > 0}
-          <ScrollySection
-            pairs={passage.charts}
-            sectionId={sub.id}
-            chapterId={section.id}
-            anchorOffset={passage.anchorOffset}
-          />
+        {#if sub.charts.length > 0}
+          <ScrollySection pairs={sub.charts} sectionId={sub.id} chapterId={section.id} />
         {/if}
-      {/each}
+        {#each sub.passages as passage, p (p)}
+          <!-- A passage: the sub-chapter's copy continuing between two
+               figures, same column and air as the block above, no heading. -->
+          <div class="bg-base-200" data-surface="text">
+            <div class="mx-auto w-[88vw] max-w-[40rem] pt-14 lg:py-28 {passage.charts.length > 0 ? 'pb-0' : 'pb-14'}">
+              {@render copy(passage)}
+            </div>
+          </div>
+          {#if passage.charts.length > 0}
+            <ScrollySection
+              pairs={passage.charts}
+              sectionId={sub.id}
+              chapterId={section.id}
+              anchorOffset={passage.anchorOffset}
+            />
+          {/if}
+        {/each}
       {/each}
     </section>
   {/each}
@@ -391,7 +479,7 @@
         <a
           href={pdfHref}
           download
-          class="group inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-base-content/28 px-4 font-sans text-xs tracking-wide text-base-content/75 transition-colors duration-200 hover:border-base-content/70 hover:text-base-content active:border-base-content/70 active:text-base-content"
+          class="group inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-base-content/28 px-4 font-sans text-xs tracking-wide text-base-content/75 transition-colors duration-200 hover:border-accent hover:text-base-content active:border-accent active:text-base-content"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="size-3.5 text-base-content">
             <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v6.19l1.72-1.72a.75.75 0 1 1 1.06 1.06l-3 3a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l1.72 1.72V3.75A.75.75 0 0 1 10 3ZM3.75 13a.75.75 0 0 1 .75.75v1.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-1.5a.75.75 0 0 1 1.5 0v1.5A2.25 2.25 0 0 1 14.75 17h-9.5A2.25 2.25 0 0 1 3 14.75v-1.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
@@ -402,7 +490,7 @@
           href={fdlHref}
           target="_blank"
           rel="noopener"
-          class="group h-8 cursor-pointer rounded-md bg-base-content/6 px-4 py-1.5 text-center font-display text-sm tracking-wide text-base-content uppercase transition-colors duration-200 hover:bg-base-content/10 active:bg-base-content/16"
+          class="group h-8 cursor-pointer rounded-md bg-base-content/6 px-4 py-1.5 text-center font-display text-sm tracking-wide text-base-content uppercase transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content"
         >
           <RollText text="More from FDL" />
         </a>
