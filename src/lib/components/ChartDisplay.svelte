@@ -107,16 +107,18 @@
           <!-- AUTOPLAY BUTTON (2026-12-21): round, in the PNG/CSV buttons'
                soft fill, accent green on hover or tap. Pause while playing,
                play otherwise — at the end too, where it replays from the
-               start (Sandra: a circular arrow reads as "reload"). 32px, 36px
-               at lg. Heroicons 20px solid. -->
+               start (Sandra: a circular arrow reads as "reload"). 28px on
+               phones and tablets, the SAME size as the Interpretation button
+               beside it (it was larger and looked like one more thing); 36px
+               at lg, where it stands alone. Heroicons 20px solid. -->
           <button
             type="button"
-            class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content lg:size-9"
+            class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content lg:size-9"
             aria-label={playLabel}
             title={playLabel}
             onclick={player.toggle}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="size-4 lg:size-[1.125rem]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="size-3.5 lg:size-[1.125rem]">
               {#if player.state === "playing"}
                 <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
               {:else}
@@ -127,7 +129,7 @@
         {/if}
         <button
           type="button"
-          class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-base-content/10 active:bg-base-content/16 lg:hidden"
+          class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-base-content/10 active:bg-base-content/16 lg:hidden"
           aria-label="Interpretation"
           onclick={() => interpretationModal.showModal()}
         >

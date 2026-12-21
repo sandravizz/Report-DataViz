@@ -140,11 +140,13 @@
      does neither. On the LEFT of the header bar, on its 24px margin (left-6),
      with the Index button at the right end (2026-12-17); the max-width keeps
      it clear of the button. As tall as the header bar (4.5rem), so the words
-     sit on the button's line. Above the header
+     sit on the button's line. PHONES AND TABLETS TOO (2026-12-21, Sandra:
+     the Index button sat alone in the bar): in the 50px bar on the 6vw
+     margin, text-xs, kept clear of the Index button. Above the header
      (z-20), under the Index sheet. -->
 <nav
   bind:this={nav}
-  class="fixed top-0 left-6 z-30 hidden h-[4.5rem] max-w-[calc(100vw-9rem)] items-center gap-2 font-sans text-sm transition-opacity duration-200 lg:flex {showRail
+  class="fixed top-0 left-[6vw] z-30 flex h-[3.125rem] max-w-[calc(88vw-5.5rem)] items-center gap-2 font-sans text-xs transition-opacity duration-200 lg:left-6 lg:h-[4.5rem] lg:max-w-[calc(100vw-9rem)] lg:text-sm {showRail
     ? 'opacity-100'
     : 'pointer-events-none opacity-0'}"
   aria-label="Where you are in the report"

@@ -398,9 +398,12 @@
   <section
     data-report-end
     aria-label="End of report"
-    class="relative flex flex-1 flex-col justify-end gap-12 px-[6vw] py-20 font-sans text-white md:flex-row md:items-center md:justify-between md:gap-12"
+    class="relative flex flex-1 flex-col justify-end gap-8 px-[6vw] pt-24 pb-10 font-sans text-white md:flex-row md:py-20 md:items-center md:justify-between md:gap-12"
   >
-    <!-- THE PITCH (Sandra, 2026-12-16): the portrait and the text of the old
+    <!-- PHONES (2026-12-21, Sandra: "far too long"): tighter gaps, a 48px
+         portrait, 14px copy and a smaller title below md — nothing dropped;
+         md and up unchanged. pt-24 keeps the top clear of the fixed header.
+         THE PITCH (Sandra, 2026-12-16): the portrait and the text of the old
          full-screen footer, on the LEFT of the ending screen, with the
          report's colophon on the right. Body size, white on the photo's
          scrim; the one marked phrase keeps its accent rule. Phones stack the
@@ -409,14 +412,14 @@
         <img
           src="/sandra-portrait.jpg"
           alt="Portrait of Sandra"
-          class="size-16 rounded-full object-cover md:size-20"
+          class="size-12 rounded-full object-cover md:size-20"
         />
-        <p class="mt-4 text-[0.9375rem] leading-[1.6] md:mt-5 md:text-base lg:text-lg">
+        <p class="mt-3 text-sm leading-[1.55] md:mt-5 md:text-base md:leading-[1.6] lg:text-lg">
           I'm Sandra, a data visualization designer and developer. I build interactive,
           <mark class="accent-mark">visualization-first reports for the web, mobile</mark>, and
           static downloads too.
         </p>
-        <p class="mt-3 text-[0.9375rem] leading-[1.6] md:mt-4 md:text-base lg:text-lg">
+        <p class="mt-2 text-sm leading-[1.55] md:mt-4 md:text-base md:leading-[1.6] lg:text-lg">
           This is one example of what that looks like in practice, built on real content and data
           from the Global Justice Project (World Inequality Lab), the interactive design and
           development are mine. If you've got a report that deserves to be more than a PDF, let's
@@ -426,21 +429,21 @@
           href="https://sandraviz.com"
           target="_blank"
           rel="noopener"
-          class="mt-3 inline-block text-[0.9375rem] font-semibold underline decoration-accent decoration-2 underline-offset-4 md:mt-4 md:text-base lg:text-lg"
+          class="mt-2 inline-block text-sm font-semibold underline decoration-accent decoration-2 underline-offset-4 md:mt-4 md:text-base lg:text-lg"
           >Get in touch →</a
         >
     </div>
 
     <!-- THE COLOPHON, on the right: title, publisher · year, the buttons. -->
-    <div class="relative flex flex-col gap-6 md:w-[34vw] md:gap-8 lg:w-[28vw] lg:gap-10">
+    <div class="relative flex flex-col gap-4 md:w-[34vw] md:gap-8 lg:w-[28vw] lg:gap-10">
       <div>
         <!-- Satoshi bold, like the cover title it bookends. -->
         <p
-          class="font-serif text-2xl leading-snug font-bold text-balance md:text-[2.25rem] md:leading-[1.12] lg:text-[3rem] lg:leading-[1.08] lg:tracking-[-0.01em]"
+          class="font-serif text-xl leading-snug font-bold text-balance md:text-[2.25rem] md:leading-[1.12] lg:text-[3rem] lg:leading-[1.08] lg:tracking-[-0.01em]"
         >
           {reportTitle}
         </p>
-        <p class="mt-1.5 text-sm md:mt-3 md:text-base lg:text-lg">
+        <p class="mt-1 text-sm md:mt-3 md:text-base lg:text-lg">
           {publisherLine}
         </p>
       </div>
@@ -450,7 +453,7 @@
            Both open in a new tab, so
            the report stays open. EQUAL WIDTH: the stack is w-max and
            stretches both to the wider one; both 32px tall at every size. -->
-      <div class="flex w-max shrink-0 flex-col items-stretch gap-2.5">
+      <div class="flex w-max shrink-0 flex-col items-stretch gap-2 md:gap-2.5">
         <a
           href={fullReportHref}
           target="_blank"
