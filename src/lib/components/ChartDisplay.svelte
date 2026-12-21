@@ -238,12 +238,11 @@
       <form method="dialog">
         <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close">✕</button>
       </form>
-      <div class="mb-1 font-sans text-xs tracking-wide text-base-content/65 uppercase md:text-sm">
+      <div class="mb-3 pr-6 font-sans text-xs tracking-wide text-base-content/65 uppercase md:text-sm">
         {pairs[activeIndex].number}
       </div>
-      <div class="mb-3 pr-6 font-sans text-base leading-snug font-medium text-base-content md:text-lg">
-        {pairs[activeIndex].title}
-      </div>
+      <!-- No title here (2026-12-21, Sandra): the figure above already shows
+           it, and on a phone it only pushed the text down. -->
       <p class="font-sans text-sm leading-relaxed text-base-content md:text-base">
         <!-- HTML for the same reason as DescriptionColumn: the description may
              carry a `mark.accent-mark`. Authored copy from $lib/data/figures.
