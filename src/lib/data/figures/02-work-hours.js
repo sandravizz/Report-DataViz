@@ -39,7 +39,7 @@ const regions = [
 
 export default {
   title: "Using Productivity Gains to Reduce Work Hours",
-  subtitle: "Avg. Annual Labour Hours per Worker, 1800–2100",
+  subtitle: "Avg. Annual Labour Hours per Employee, 1800–2100",
   description:
     "Working hours fell for a century, then stalled around 1975. <mark class=\"accent-mark\">The Platform would halve them again by 2100</mark>, in every region alike, turning productivity gains into time rather than more consumption.",
   source: "Sources & series: gjp.wid.world (F2)",

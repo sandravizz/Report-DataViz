@@ -96,9 +96,22 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
+    // Re-measure whenever the page's height changes (images, fonts and the
+    // sections above settling after load), so containerTop is never stale.
+    const bodyObserver = new ResizeObserver(() => measure());
+    bodyObserver.observe(document.body);
+
+    // The reader's OWN scrolling (wheel, touch, keys) — not the browser
+    // restoring the scroll position on reload. Autoplay waits for it.
+    const onUserScroll = () => (userScrolled = true);
+    const userEvents = ["wheel", "touchmove", "keydown"];
+    for (const e of userEvents) window.addEventListener(e, onUserScroll, { passive: true });
+
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      bodyObserver.disconnect();
+      for (const e of userEvents) window.removeEventListener(e, onUserScroll);
     };
   });
 
@@ -114,6 +127,8 @@
 
   // Autoplay state: "idle" (not reached yet), "playing", "paused", "ended".
   let playState = $state("idle");
+  // Set by the reader's own wheel/touch/key input (the scroll effect above).
+  let userScrolled = $state(false);
   let elapsed = $state(0);
   // Bumped on replay: ChartDisplay re-mounts the charts on it so their
   // one-shot line draw-in runs again.
@@ -153,10 +168,12 @@
     else play();
   }
 
-  // Start on its own the first time it pins. Readers who ask for reduced
-  // motion get the finished figure, with the button to play it.
+  // Start on its own the first time it pins BY THE READER'S SCROLLING — not
+  // on a reload that restores the scroll position onto the figure (Sandra,
+  // 2026-12-21: it started on reload). Readers who ask for reduced motion
+  // get the finished figure, with the button to play it.
   $effect(() => {
-    if (!autoplay || playState !== "idle" || !pinned) return;
+    if (!autoplay || playState !== "idle" || !pinned || !userScrolled) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
     else play();
   });
