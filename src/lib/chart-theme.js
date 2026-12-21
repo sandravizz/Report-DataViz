@@ -244,13 +244,13 @@ export function tooltipCard(headerFormat) {
 // props) for narrow viewports where the desktop placement would run past the
 // plot edge; SVG text does not clip-or-wrap on its own, so reposition instead.
 export function resolveAnnotations(annotations, innerWidth) {
-  // NO HALO ADDED HERE on findevlab (Sandra, 2026-12-21: "so extrem mit
-  // weiß umrandet"). Main merges endLabelHalo into every callout; its labels
-  // sit on the bare ground, where the halo vanishes. Findevlab's callouts sit
-  // on the area washes, where an 8px ground-coloured halo reads as a thick
-  // white outline. End labels keep the halo they always had (it is set in
-  // endLabelAnnotation itself). `mobile: false` drops an annotation below lg
+  // The halo is merged in here (from main), UNDER the annotation's own label
+  // props, so a figure can still override or drop it. On findevlab it is
+  // THIN (endLabelHalo): the callouts sit on the area washes, where main's
+  // 8px read as a thick white outline (Sandra, 2026-12-21: a halo yes, "aber
+  // eben nicht so extrem"). `mobile: false` drops an annotation below lg
   // altogether.
+  const halo = endLabelHalo(innerWidth);
   const small = innerWidth < DESKTOP_MIN;
   return annotations
     .filter(({ mobile }) => !(small && mobile === false))
@@ -267,7 +267,10 @@ export function resolveAnnotations(annotations, innerWidth) {
               },
             }
           : annotation;
-      return resolved;
+      return {
+        ...resolved,
+        props: { ...resolved.props, label: { ...halo, ...resolved.props?.label } },
+      };
     });
 }
 
@@ -288,7 +291,9 @@ const endLabelMobileWrap = {
 // Mobile's smaller text and tighter layouts read the desktop width as a
 // bloated blob rather than a halo, so it's scaled down there.
 export function endLabelHalo(innerWidth) {
-  return { stroke: chartSurface, strokeWidth: innerWidth < DESKTOP_MIN ? 3 : 8 };
+  // 3px on desktop, 2px on phones (2026-12-21; was 8 / 3): enough to part a
+  // label from a gridline or a wash edge, never a visible white outline.
+  return { stroke: chartSurface, strokeWidth: innerWidth < DESKTOP_MIN ? 2 : 3 };
 }
 
 // The end-of-line label annotation itself, shared by every panel that names
