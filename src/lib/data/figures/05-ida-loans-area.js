@@ -66,6 +66,11 @@ export const disbursementsCallout = circleCallout({
   },
 });
 
+// The y axis top for every step: the highest value of either series,
+// rounded up to the next 10 (42% → 50%).
+const yTop =
+  Math.ceil(Math.max(...rows.flatMap((d) => [d.disbursements ?? 0, d.grants ?? 0])) / 10) * 10;
+
 export default {
   title: "IDA Grants Reach a Fifth of All Grants Received",
   subtitle:
@@ -86,12 +91,12 @@ export default {
   // it ends from the first step, and the areas only draw in, one after the
   // other. Each step used to scale to its own visible series, so the axis
   // jumped between steps and the crossfade showed the old area offset
-  // behind the new one. The top is set from BOTH series, rounded up to the
-  // next 5, so a CSV update still fits.
-  yDomain: [
-    0,
-    Math.ceil(Math.max(...rows.flatMap((d) => [d.disbursements ?? 0, d.grants ?? 0])) / 5) * 5,
-  ],
+  // behind the new one. The top is the highest value of BOTH series rounded
+  // up to the next 10, and that top is a labelled gridline, so the axis
+  // visibly reaches above the highest area (Sandra: 45% left the top label
+  // at 40%, under the 42% peak). Computed, so a CSV update still fits.
+  yDomain: [0, yTop],
+  yTicks: Array.from({ length: yTop / 10 }, (_, k) => (k + 1) * 10),
   annotations: [grantsCallout, disbursementsCallout],
   // Background series first — later series paint on top of it.
   series: [
