@@ -137,9 +137,19 @@ export function yearTickFormat(ticks) {
 // below lg the full-size card covers most of the marks it describes, so it
 // tightens there: smaller type, less padding and row gap. Spread into a
 // chart's `props.tooltip`; `headerFormat` is the panel's header format.
+//
+// NEVER OUTSIDE THE WINDOW (Sandra, 2026-12-21): LayerChart's `contained`
+// prop is "window", not its default "container". The container bound keeps
+// the card right of the chart's left padding — on a phone the bar chart's
+// 150px name gutter left it ~180px, so a wider card was pushed off the right
+// edge. Below lg the card is also capped at 70vw, and its type stays 12px,
+// the phone size of the annotations, never larger.
 export function tooltipCard(headerFormat) {
   return {
-    root: { class: "max-lg:px-1.5 max-lg:py-1 max-lg:text-xs max-lg:leading-4" },
+    root: {
+      contained: "window",
+      class: "max-lg:max-w-[70vw] max-lg:px-1.5 max-lg:py-1 max-lg:text-xs max-lg:leading-4",
+    },
     list: { class: "max-lg:gap-x-2 max-lg:gap-y-0.5" },
     header: { class: "max-lg:mb-0.5 max-lg:pb-0.5", format: headerFormat },
   };
