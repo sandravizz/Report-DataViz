@@ -82,6 +82,16 @@ export default {
   // axis still ends there and the disbursements callout names it).
   xTicks: [2008, 2012, 2016, 2020, 2023, 2024].map((y) => new Date(y, 0, 1)),
   xTicksMobile: [2008, 2012, 2016, 2020, 2023].map((y) => new Date(y, 0, 1)),
+  // ONE FIXED Y AXIS for every step (Sandra, 2026-12-21): the axis stands as
+  // it ends from the first step, and the areas only draw in, one after the
+  // other. Each step used to scale to its own visible series, so the axis
+  // jumped between steps and the crossfade showed the old area offset
+  // behind the new one. The top is set from BOTH series, rounded up to the
+  // next 5, so a CSV update still fits.
+  yDomain: [
+    0,
+    Math.ceil(Math.max(...rows.flatMap((d) => [d.disbursements ?? 0, d.grants ?? 0])) / 5) * 5,
+  ],
   annotations: [grantsCallout, disbursementsCallout],
   // Background series first — later series paint on top of it.
   series: [
