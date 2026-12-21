@@ -103,10 +103,16 @@
        (CoverEngraving gates it), so on phones and tablets the cover is still. -->
   <div class="absolute inset-x-0 top-20 bottom-0">
     {#key wide}
+      <!-- THE CURVE (option C, 2026-12-21): the whole drawn shape, a slope
+           rising to the right and dropping sheer at the gold 2030 marker. A
+           portrait phone sees a slice of it, centred on the drop so the
+           marker stays in view. -->
       <CoverEngraving
         lens
-        crop={{ x: 250, y: 200, w: 1750, h: 1129 }}
-        focusU={wide ? 0.55 : 0.47}
+        motif="curve"
+        crop={{ x: 0, y: 0, w: 2000, h: 1329 }}
+        focusU={wide ? 0.5 : 0.6}
+        label="Line engraving of a slope that rises to the right and drops sheer at a gold 2030 marker"
         fade={{ left: 0.03, top: 0.03, bottom: 0.12 }}
         onready={() => (engraved = true)}
       />
@@ -149,17 +155,17 @@
       ? 'opacity-100'
       : 'opacity-0'}"
   >
-    <div class="flex max-w-xl flex-1 flex-col justify-end">
+    <div class="flex max-w-xl flex-1 flex-col justify-start">
       <!-- Sized against vh as well as vw so the cover always fits one screen.
-           The block sits BOTTOM-LEFT, over the darkest part of the engraving
-           (the fjord), and the image itself is left untouched:
+           The block sits TOP-LEFT (2026-12-21, with the curve), on the empty
+           paper above the slope, and the image itself is left untouched:
              · the title is a small GOLD PLATE — white on accent bars, one per
                line (box-decoration-clone), in Kapra Regular, the same language
-               as the figure's 2030 tag. White on the accent is ~3.9:1, which
-               passes for large type only, so only the title goes on gold;
-             · the byline is white with a thin ink outline painted under each
-               glyph (paint-order: stroke), which keeps it crisp over the lines
-               without a box; the authors carry the gold rule always. -->
+               as the 2030 tag. White on the accent is ~3.9:1, which passes for
+               large type only, so only the title goes on gold;
+             · the byline is plain ink. It used to be white with an ink outline
+               to stand on the photo's dark fjord; on bare paper it needs
+               neither. The authors carry the gold rule always. -->
       <h1
         class="font-display text-[clamp(1.6rem,min(7.5vw,5svh),2.25rem)] leading-[1.45] font-normal text-balance lg:text-[clamp(1.75rem,min(2.6vw,5vh),2.5rem)]"
       >
@@ -168,9 +174,7 @@
           >IDA 2030: Cliff or no cliff?</span
         >
       </h1>
-      <div
-        class="text-white [paint-order:stroke_fill] [-webkit-text-stroke:5px_var(--color-base-content)]"
-      >
+      <div class="text-base-content">
         <!-- nowrap per name so a surname never wraps alone. -->
         <p class="mt-4 text-base sm:text-lg md:mt-5 md:text-xl">
           {#each authors as author, i (author.name)}
@@ -190,7 +194,7 @@
           >
         </p>
         <!-- Publication date, confirmed 2026-09-30. -->
-        <p class="mt-1 text-sm text-white/85 sm:text-base md:mt-2">
+        <p class="mt-1 text-sm text-base-content/65 sm:text-base md:mt-2">
           October 16, 2026 | Report
         </p>
       </div>
@@ -199,7 +203,7 @@
     <a
       href="#charts"
       aria-label="Scroll to content"
-      class="mt-6 self-start text-white/80 drop-shadow-[0_0_1.5px_rgb(0_0_0)] transition-opacity duration-300 hover:text-white md:mt-8 {scrolled
+      class="mt-6 self-start text-base-content/70 transition-opacity duration-300 hover:text-base-content md:mt-8 {scrolled
         ? 'pointer-events-none opacity-0'
         : 'opacity-100'}"
     >

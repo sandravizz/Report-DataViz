@@ -192,14 +192,14 @@
   ];
 
   // THE CHAPTER BANDS (from main, 2026-12-21): each chapter opens on its
-  // own crop of the cover engraving, in turn — findevlab's stand-in for
-  // main's photo crops. Crops are in photo px of the 2000×1329 source
-  // (CoverEngraving.svelte): the fjord, the cliff with the figure and its
-  // 2030 tag (the chapter on IDA's future), the open water.
+  // own crop of the cover's engraved curve (option C), in turn — findevlab's
+  // stand-in for main's photo crops. Crops are in the 2000×1329 space the
+  // curve is drawn in (CoverEngraving.svelte): the slope's gentle start,
+  // the drop with its 2030 marker (the chapter on IDA's future), the foot.
   const chapterCrops = [
-    { crop: { x: 0, y: 300, w: 1100, h: 600 }, focusU: 0.5 },
-    { crop: { x: 900, y: 150, w: 1100, h: 650 }, focusU: 0.6 },
-    { crop: { x: 200, y: 650, w: 1600, h: 679 }, focusU: 0.5 },
+    { crop: { x: 0, y: 650, w: 1100, h: 679 }, focusU: 0.5 },
+    { crop: { x: 800, y: 300, w: 1100, h: 700 }, focusU: 0.6 },
+    { crop: { x: 100, y: 820, w: 1500, h: 509 }, focusU: 0.5 },
   ];
 
   // ONE GROUND EVERYWHERE (2026-09-29). Text and pinned figures both sit on
@@ -359,6 +359,7 @@
         <div class="absolute inset-0" aria-hidden="true">
           <CoverEngraving
             lens
+            motif="curve"
             crop={band.crop}
             focusU={band.focusU}
             fade={{ top: 0.15, bottom: 0.15, left: 0.04, right: 0.04 }}
@@ -484,7 +485,9 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="size-3.5 text-base-content">
             <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v6.19l1.72-1.72a.75.75 0 1 1 1.06 1.06l-3 3a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l1.72 1.72V3.75A.75.75 0 0 1 10 3ZM3.75 13a.75.75 0 0 1 .75.75v1.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-1.5a.75.75 0 0 1 1.5 0v1.5A2.25 2.25 0 0 1 14.75 17h-9.5A2.25 2.25 0 0 1 3 14.75v-1.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
           </svg>
-          <RollText text="Full report" />
+          <!-- Plain text, no roll (as on main, Sandra 2026-12-21): only the
+               outline reacts on hover, turning gold. -->
+          <span>Full report</span>
         </a>
         <a
           href={fdlHref}
@@ -509,10 +512,11 @@
     <div class="relative min-h-[30svh] flex-1 md:min-h-[34svh]">
       <CoverEngraving
         lens
-        crop={{ x: 0, y: 110, w: 2000, h: 730 }}
-        focusU={0.5}
-        fade={{ top: 0.2, bottom: 0.12, left: 0.05, right: 0.05 }}
-        label="Line engraving of the fjord panorama, the lone figure small on the cliff at the far right"
+        motif="curve"
+        crop={{ x: 0, y: 330, w: 2000, h: 999 }}
+        focusU={0.62}
+        fade={{ top: 0.1, bottom: 0.12, left: 0.05, right: 0.05 }}
+        label="Line engraving of the cover's curve, a slope rising to the right and dropping sheer at a gold 2030 marker"
       />
     </div>
   </section>

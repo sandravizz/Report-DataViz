@@ -41,6 +41,12 @@
     // Landing fades its title in on it (2026-12-21), so the outlined byline
     // never stands on the empty ground while the photo is still loading.
     onready = null,
+    // THE MOTIF (2026-12-21, Sandra picked option C, "The curve", from four
+    // minimal studies): "curve" engraves a drawn shape instead of the photo —
+    // a slope rising to the right that drops sheer at 2030, read as a chart.
+    // It lives in the same 2000×1329 space as the photo, so `crop` still
+    // picks a part of it. Null keeps the photo.
+    motif = null,
   } = $props();
 
   let canvas = $state(null);
@@ -61,6 +67,29 @@
   const smooth = (a, b, x) => {
     const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
+  };
+
+  // The curve, in 0..1 of the 2000×1329 space: the slope's top runs from
+  // v 0.8 at the left edge up to v 0.38 at u 0.7, where it drops sheer.
+  // Under the slope the tone deepens towards the foot.
+  const CURVE_PEAK = 0.7;
+  function curveTone(u, v) {
+    if (u < 0 || u > CURVE_PEAK || v > 1) return 0;
+    const top = 0.8 - 0.42 * Math.pow(u / CURVE_PEAK, 1.35);
+    return v > top ? 0.5 + 0.38 * smooth(top, 1, v) : 0;
+  }
+  // The same lookup shape as buildSampler's, read through the crop.
+  function buildCurveSampler() {
+    const at = (u, v) => {
+      if (u < 0 || v < 0 || u >= 1 || v >= 1) return 0;
+      return curveTone((CROP.x + u * CROP.w) / 2000, (CROP.y + v * CROP.h) / 1329);
+    };
+    return Object.assign(at, { fine: (u, v) => at(u, v) * 0.85 });
+  }
+  // Where the curve's 2030 marker sits: the top of the drop, in crop 0..1.
+  const MARK = {
+    u: (CURVE_PEAK * 2000 - CROP.x) / CROP.w,
+    v: ((0.8 - 0.42) * 1329 - CROP.y) / CROP.h,
   };
 
   // Photo → darkness lookup (0 = paper, 1 = full ink), bilinear.
@@ -347,6 +376,27 @@
       ctx.restore();
     }
 
+    // The curve's marker: a gold square at the top of the drop, a dashed
+    // rise and the 2030 tag — only when the drop is in this crop.
+    if (motif) {
+      const [mx, my] = map.toXY(MARK.u, MARK.v);
+      if (mx < 0 || mx > W || my < 0 || my > H) return;
+      const size = Math.max(10, Math.min(13, W / 48));
+      const up = Math.min(Math.max(28, H * 0.08), my - size * 1.05 - 2);
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.25;
+      ctx.fillRect(mx - 3.5, my - 3.5, 7, 7);
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(mx, my - 4);
+      ctx.lineTo(mx, my - up);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      tag(ctx, mx - 3.5, my - up, "2030", accent, size);
+      return;
+    }
+
     // The figure, crisp, in the accent — drawn last so the lens never
     // covers it.
     const [fx, fy] = map.toXY(FIG.u, FIG.feet);
@@ -404,16 +454,24 @@
       frame = requestAnimationFrame(() => sample && draw(sample));
     };
 
-    const img = new Image();
-    img.onload = () => {
+    if (motif) {
+      // Nothing to load: the shape is drawn, so the title can come in at once.
+      sample = buildCurveSampler();
+      redraw();
+      requestAnimationFrame(() => requestAnimationFrame(() => onready?.()));
+    }
+    const img = motif ? null : new Image();
+    if (img) img.onload = () => {
       sample = buildSampler(img);
       redraw();
       // The frame redraw() queued has painted by the next one.
       requestAnimationFrame(() => requestAnimationFrame(() => onready?.()));
     };
     // A failed load must not leave the cover's title hidden.
-    img.onerror = () => onready?.();
-    img.src = "/cover.jpg";
+    if (img) {
+      img.onerror = () => onready?.();
+      img.src = "/cover.jpg";
+    }
 
     // The tag's mono face may arrive after the first draw.
     document.fonts?.load("500 12px 'IBM Plex Mono'").then(redraw);
