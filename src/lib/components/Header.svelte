@@ -5,21 +5,19 @@
   import { HoverGlide } from "$lib/hoverGlide.svelte.js";
   import RollText from "./RollText.svelte";
 
-  // Header overlays the landing cover (absolutely positioned, transparent
-  // background) rather than sitting in normal flow with its own bar. The
-  // cover is the engraving on the chapter ground, so logo/nav/icons are in
-  // the report's ink: the FDL logo recoloured all-black (fdl-logo-black.svg)
-  // and base-content. Hover marks are ink, never the accent red (as in
-  // ChapterRail — no red in either navigation).
+  // Hover marks are ink, never an accent colour (as in the place line).
   //
   // `sections` is the chapter list from +page.svelte, the same array the
   // chapter rail gets: `{ id, title, subchapters: [{ id, title, charts }] }`.
-  // The Table of Contents lists the chapters and nests each one's
-  // sub-chapters under it — two layers only; figures are not listed.
+  // The Index lists the chapters and nests each one's titled sub-chapters
+  // under it. A chapter whose sub-chapters carry no titles (every chapter of
+  // main's Global Justice report) lists its FIGURES there instead,
+  // so the second tier is never empty.
   let { sections = [] } = $props();
 
-  // The Table of Contents is a FULL-PAGE SHEET, not a dropdown (after
-  // silverlinings.bio's Index): clicking the trigger lays the contents over
+  // The Index is a FULL-PAGE SHEET, not a dropdown (after silverlinings.bio's
+  // Index; it replaced main's "Table of Contents" dropdown on 2026-12-16):
+  // clicking the trigger lays the contents over
   // the whole page as one large, numbered list — the report's structure read
   // at a glance, rather than a small menu pinned to a corner.
   //
@@ -42,9 +40,8 @@
   let sheet = $state(null);
   let open = $state(false);
   let reduceMotion = $state(false);
-  // The link a reader picked, jumped to again once the dialog is really
-  // closed: closing a modal dialog hands focus back to the trigger, which sits
-  // on the cover, and the browser may scroll to it.
+  // The link a reader picked, scrolled to once the dialog is really closed
+  // (after its focus has gone back to the trigger, so nothing interrupts it).
   let pendingTarget = null;
   // Whether the sheet was opened with a mouse or tap (click `detail` > 0;
   // Enter/Space give 0). Closing a modal dialog hands focus back to the
@@ -55,6 +52,19 @@
   let openedByPointer = false;
 
   const ms = (duration) => (reduceMotion ? 0 : duration);
+
+  // The Index's second tier for one chapter: its titled sub-chapters, or,
+  // when none has a title, its figures. Each row: { id, title, num }.
+  function indexRows(section) {
+    const subs = section.subchapters ?? [];
+    const titled = subs.filter((sub) => sub.title);
+    const rows = titled.length
+      ? titled.map((sub) => ({ id: sub.id, title: sub.title }))
+      : subs.flatMap((sub) =>
+          (sub.allCharts ?? sub.charts ?? []).map((chart, k) => ({ id: `${sub.id}-chart-${k}`, title: chart.title }))
+        );
+    return rows.map((row, k) => ({ ...row, num: k + 1 }));
+  }
 
   // Rows hover with the shared gliding block (lib/hoverGlide.svelte.js).
   const glide = new HoverGlide();
@@ -69,7 +79,7 @@
   }
 
   // Starts the slide up. The scroll lock goes at once, so the page behind is
-  // already free (and already at the chosen chapter) while the sheet leaves.
+  // already free while the sheet leaves.
   function closeToc() {
     open = false;
     unlock();
@@ -82,20 +92,21 @@
     pendingTarget = null;
   }
 
-  // A link jumps the page INSTANTLY behind the sheet, then the sheet slides
-  // away to reveal the chapter already in place — rather than the sheet
-  // leaving first and the page then scrolling all the way down from the
-  // cover. Default navigation is prevented so the jump can be instant even
-  // though the page otherwise scrolls smoothly.
+  // A link lets the sheet slide away first, then the page SCROLLS down to the
+  // chapter — the same glide the sheet's Index title gives back to the cover (Sandra,
+  // 2026-11-02: it used to jump instantly behind the sheet, which read as
+  // "just there"). Default navigation is prevented so the scroll waits for
+  // the sheet's outro (finishClose) instead of running underneath it.
   function goTo(event, id) {
     event.preventDefault();
     pendingTarget = id;
     closeToc();
-    jump(id);
   }
 
+  // No `behavior`, so it follows <html>'s scroll-smooth — which the
+  // reduced-motion rule in tailwind.css already turns off.
   function jump(id) {
-    document.getElementById(id)?.scrollIntoView({ behavior: "instant", block: "start" });
+    document.getElementById(id)?.scrollIntoView({ block: "start" });
   }
 
   // No close button: a click anywhere on the sheet closes it, except on a
@@ -129,15 +140,14 @@
     document.documentElement.style.overflow = "";
   }
 
-  // A trial on this branch: the header is FIXED, so the logo (back to the
-  // cover) and the Index stay reachable anywhere in the report. Desktop
-  // first; phones and tablets followed on 2026-09-29 (see the markup).
-  // It keeps ONE size throughout — no compacting on scroll (Sandra: the
-  // logo changing size after the cover read as a change of header). At lg
-  // the logo is the SMALL size everywhere, cover included: a 72px bar
-  // (logo h-8 + lg:py-5) on a solid ground so copy never runs through it.
-  // (Was py-3, a 56px bar: the logo and Index sat too close to the top edge
-  // of the screen, 2026-09-29.) Two things are set from this height — if it
+  // The header is FIXED and holds ONLY the Index button (2026-11-08), so it
+  // stays reachable anywhere in the report (ported from main to findevlab,
+  // 2026-12-21). The FDL logo and its social links sit on the cover itself
+  // (Landing.svelte) and
+  // scroll away with it; the "Index" title inside the sheet is the way back
+  // to the cover. It keeps ONE size
+  // throughout, no compacting on scroll. At lg a 72px bar (button h-8 +
+  // lg:py-5). Two things are set from this height — if it
   // changes, change them too: a pinned figure starts below the bar
   // (ChartDisplay's lg:top-24 = 72px + 24px air, and its lg:h- calc), and an
   // Index jump lands a sub-chapter title below it (+page.svelte's
@@ -146,66 +156,62 @@
   // The bar is plain base-200: the whole report (text AND pinned figures)
   // sits on that one ground, so the bar is the page's own colour everywhere
   // and never reads as a strip.
-  onMount(() => unlock);
+  //
+  // OVER THE COVER the bar has no colour at all and lies on the cover (on
+  // findevlab the cover and the ending are the light engraving, so the
+  // button keeps its ink; main switches it to white over its photo): on the
+  // cover until it has scrolled out from under
+  // the bar, and on the ending screen once that has reached the top (or the
+  // page has reached its end, for a phone whose screen is a little taller
+  // than the ending's svh).
+  let overCover = $state(true);
+  let bar = $state(null);
 
-  // FDL's real profiles, from findevlab.org's page footer.
-  const socials = [
-    {
-      label: "X",
-      href: "https://twitter.com/FinDevLab",
-      viewBox: "0 0 24 24",
-      size: "h-4 w-4",
-      path: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z",
-    },
-    {
-      label: "YouTube",
-      href: "https://www.youtube.com/channel/UCMGiUdxQUqTkl755-AB_qfA",
-      viewBox: "0 0 24 24",
-      size: "h-4 w-4",
-      path: "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
-    },
-    {
-      label: "LinkedIn",
-      href: "https://www.linkedin.com/company/finance-for-development-lab/",
-      viewBox: "0 0 24 24",
-      size: "h-4 w-4",
-      path: "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z",
-    },
-    {
-      label: "Bluesky",
-      href: "https://bsky.app/profile/findevlab.bsky.social",
-      viewBox: "0 0 24 24",
-      size: "h-4 w-4",
-      path: "M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.017.275-.036.415-.056-.14.017-.279.036-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.02.279.039.415.056 2.67.296 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8z",
-    },
-  ];
+  onMount(() => {
+    const cover = document.querySelector("[data-accent-cursor]");
+    const ending = document.querySelector("[data-report-end]");
+    const update = () => {
+      const onCover = !!cover && cover.getBoundingClientRect().bottom > bar.offsetHeight;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const onEnding = !!ending && (ending.getBoundingClientRect().top <= 1 || atEnd);
+      overCover = onCover || onEnding;
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      unlock();
+    };
+  });
 </script>
 
 <!-- FIXED AT EVERY SIZE (phones joined the desktop trial, 2026-09-29): a
      solid base-200 bar, so copy never runs through it. Below lg it is a
-     56px bar (logo h-8 + py-3) holding only the logo and the Index button —
-     the social icons wait for md. Things set from that height: ChartDisplay's
+     50px bar (button h-6.5 + py-3) holding only the Index button. Things set
+     from that height: ChartDisplay's
      top-[4.5rem] and h- calc, +page.svelte's scroll-mt-20. -->
-<header class="fixed inset-x-0 top-0 z-20 bg-base-200">
-  <!-- Side margins: px-[6vw] below lg, so the logo starts and the Index
-       button ends exactly where the figures and text do — those are
-       w-[88vw] centred, i.e. 6vw each side (2026-09-30: with a fixed px-6
-       the Index button ended short of the figure's Interpretation button
-       on a real phone, visible because the header sits right above it).
-       At lg the figure layout changes, and the header keeps its 24px. -->
-  <div
-    class="flex items-center justify-between gap-4 px-[6vw] py-3 lg:px-6 lg:py-5"
-  >
-    <a href="#top" class="shrink-0 hover:opacity-80" aria-label="Back to the cover">
-      <img
-        src="/fdl-logo-black.svg"
-        alt="FDL — Finance for Development Lab"
-        class="h-8 w-auto"
-      />
-    </a>
-
-    <nav class="flex items-center gap-4 sm:gap-6 lg:gap-8">
-      <!-- FDL's display caps on a SOFT FILL ("option C", 2026-09-29, after
+<!-- At lg the place line (ChapterRail.svelte: chapter › sub-chapter) sits
+     at the left of this bar, the Index button at the right, and the pinned figures start right
+     under the bar (ChartDisplay's lg:top-[4.75rem]). -->
+<!-- While transparent over the cover the bar lets clicks through
+     (pointer-events-none), so the cover's logo and social links under it
+     stay clickable; the Index button opts back in. -->
+<header
+  bind:this={bar}
+  class="fixed inset-x-0 top-0 z-20 transition-colors duration-200 {overCover ? 'pointer-events-none bg-transparent' : 'bg-base-200'}"
+>
+  <!-- Side margins: px-[6vw] below lg, so the Index button ends exactly
+       where the figures and text do — those are w-[88vw] centred, i.e. 6vw
+       each side. At lg the figure layout changes, and the header keeps its
+       24px. -->
+  <!-- The Index button sits on the RIGHT (Sandra, 2026-12-17), so the
+       cover's logo keeps the left; the place line (lg+) takes the left once
+       the cover has gone. -->
+  <div class="flex items-center justify-end px-[6vw] py-3 lg:px-6 lg:py-5">
+    <nav class="flex items-center">
+      <!-- FDL's display caps (Kapra) on a SOFT FILL ("option C", 2026-09-29, after
            bleibtgleich.dev's Menu button): ink at 6%, 6px corners, going to
            10% on hover while the word rolls (RollText). The same tint as the
            gliding hover block inside the Index, so trigger and sheet read as
@@ -215,36 +221,20 @@
            input field, the frame weaker than its contents.
            SAME BOX AS THE PNG BUTTON (2026-09-30): h-8 px-4. py-1.5 stays
            and the button stays NOT flex: the word sits on its baseline in
-           the 20px line, which puts Kapra's caps low in the box. Centring it
+           the 20px line, which puts the caps low in the box. Centring it
            (inline-flex items-center) lifted them visibly. -->
       <button
         type="button"
         onclick={openToc}
         aria-haspopup="dialog"
         aria-label="Index"
-        class="group h-8 cursor-pointer rounded-md bg-base-content/6 px-4 py-1.5 font-display text-sm tracking-wide text-base-content uppercase transition-colors duration-200 hover:bg-base-content/10 active:bg-base-content/16"
+        class="group pointer-events-auto h-6.5 cursor-pointer rounded-md px-3 py-1 font-display text-xs tracking-wide lg:h-8 lg:px-4 lg:py-1.5 lg:text-sm uppercase transition-colors duration-200 bg-base-content/6 text-base-content hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content"
       >
         <!-- The word at every size — no hamburger on phones (Sandra,
-             2026-09-29). active: darkens the fill on a tap, where there is
-             no hover. -->
+             2026-09-29). Hover and tap wash it accent gold (2026-12-21),
+             like the PNG/CSV buttons in FigureFooter.svelte. -->
         <RollText text="Index" />
       </button>
-
-      <div class="hidden items-center gap-4 md:flex">
-        {#each socials as social (social.href)}
-          <a
-            href={social.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={social.label}
-            class="text-base-content/70 hover:text-base-content"
-          >
-            <svg class={social.size} viewBox={social.viewBox} fill="currentColor">
-              <path d={social.path} />
-            </svg>
-          </a>
-        {/each}
-      </div>
     </nav>
   </div>
 </header>
@@ -276,7 +266,7 @@
        height below the top edge that it had when the close button lived
        here. The sheet closes on any click that is not a link (see
        onSheetClick) or on Escape. -->
-  <div class="min-h-[3.75rem] sm:min-h-[4.25rem]" aria-hidden="true"></div>
+  <div class="min-h-[max(1.5rem,4dvh)] md:min-h-[4.25rem] lg:min-h-[max(2.5rem,5dvh)]" aria-hidden="true"></div>
 
   <!-- One centred reading column, like the chapter text. Two tiers:
          1.0  CHAPTER       semibold, full ink, hairline rule beneath
@@ -286,16 +276,34 @@
        The number column is a fixed w-10 so every title starts on one line
        down the page. PHONES (below md) get a compact tier: smaller type and
        gaps and a w-8 number column. Both tiers are still shown — content is
-       never dropped on a phone. Some scroll is fine.
+       never dropped on a phone.
        Hover is the gliding highlight block (see `glide` above), not an
        underline: chapter rows already carry a rule beneath, so an underline
        read as a second line. A sub-chapter row also goes to full ink.
        The "Index" heading sits pulled up close to the top bar (negative top
-       margin from md up) rather than a gap below it. -->
-  <div class="mx-auto w-[88vw] max-w-2xl pb-12 md:-mt-2 md:pb-24 lg:-mt-4">
+       margin from md up) rather than a gap below it.
+       DESKTOP (lg) fits the whole list in one screen: the curtain drops to
+       the bottom edge and no further. Vertical spacing there is in dvh so it
+       shrinks with a shorter window, and the type steps down one size
+       (chapters lg, sub-chapters base).
+       PHONES (below md, 2026-10-27) fit in one screen too, the same way:
+       spacing in dvh and 15px rows, so an iPhone SE's 667px holds the whole
+       outline. Tablets (md–lg) may still scroll. -->
+  <div class="mx-auto w-[88vw] max-w-2xl pb-[3dvh] md:-mt-2 md:pb-24 lg:-mt-4 lg:pb-[3dvh]">
+    <!-- Barlow semibold, findevlab's heading weight.
+         THE WAY HOME (2026-11-08): the header has no logo, so this title is
+         the link back to the cover. The sheet slides away, then the page
+         scrolls up, like every other link here. -->
     <h2
-      class="text-center text-[1.75rem] leading-none font-semibold tracking-[-0.012em] md:text-[2rem] lg:text-[2.5rem]">
-      Index
+      class="text-center text-[1.75rem] leading-none font-semibold tracking-[-0.012em] md:text-[2.5rem]">
+      <a
+        href="#top"
+        onclick={(e) => goTo(e, "top")}
+        aria-label="Index, back to the cover"
+        class="decoration-accent decoration-2 underline-offset-4 hover:underline"
+      >
+        Index
+      </a>
     </h2>
 
     <!-- `isolate` keeps the block's -z-10 inside this list: behind the rows,
@@ -303,7 +311,7 @@
          sides so titles and numbers keep some air inside it. -->
     <div
       {@attach glide.attach}
-      class="relative isolate mt-8 md:mt-12 lg:mt-16"
+      class="relative isolate mt-[3dvh] md:mt-12 lg:mt-[3dvh]"
     >
     <div
       aria-hidden="true"
@@ -311,36 +319,61 @@
       style={glide.style}
     ></div>
 
-    <ol class="flex list-none flex-col gap-6 md:gap-10">
+    <ol class="flex list-none flex-col gap-[2.4dvh] md:gap-10 lg:gap-[2.4dvh]">
       {#each sections as section, i (section.id)}
         <!-- No transition of its own: the rows are printed on the sheet and
              ride down with it, already there as it drops. (They used to
              settle in one by one behind it, which read as the text arriving
              late.) -->
+        <!-- A `locked` chapter (demo cut, see +page.svelte) keeps its rows so
+             the outline stays complete, but as plain greyed text: no link,
+             no data-row (so no hover block), and aria-disabled for readers. -->
         <li>
+          {#if section.locked}
+            <div
+              aria-disabled="true"
+              class="flex cursor-default items-baseline gap-4 border-b border-base-content/25 pt-[0.6dvh] pb-[0.8dvh] text-[0.9375rem] leading-snug font-semibold text-base-content/40 md:gap-5 md:pt-2 md:pb-2.5 md:text-lg lg:pt-[0.4dvh] lg:pb-[0.8dvh]"
+            >
+              <span class="w-8 shrink-0 tabular-nums md:w-10">{section.num ?? i + 1}.0</span>
+              <span>{section.title}</span>
+            </div>
+          {:else}
           <a
             href="#{section.id}"
             onclick={(e) => goTo(e, section.id)}
             data-row
-            class="flex items-baseline gap-4 border-b border-base-content pt-2 pb-2 text-base leading-snug font-semibold md:gap-5 md:pb-2.5 md:text-lg lg:text-xl"
+            class="flex items-baseline gap-4 border-b border-base-content pt-[0.6dvh] pb-[0.8dvh] text-[0.9375rem] leading-snug font-semibold md:gap-5 md:pt-2 md:pb-2.5 md:text-lg lg:pt-[0.4dvh] lg:pb-[0.8dvh]"
           >
-            <span class="w-8 shrink-0 tabular-nums md:w-10">{i + 1}.0</span>
+            <span class="w-8 shrink-0 tabular-nums md:w-10">{section.num ?? i + 1}.0</span>
             <span>{section.title}</span>
           </a>
+          {/if}
 
-          {#if section.subchapters?.length}
-            <ol class="mt-2 flex list-none flex-col md:mt-3">
-              {#each section.subchapters as sub, k (sub.id)}
+          <!-- Second tier: titled sub-chapters, else the chapter's figures
+               (anchors `<sub-chapter id>-chart-<k>`, ScrollySection). -->
+          {#if indexRows(section).length}
+            <ol class="mt-[0.6dvh] flex list-none flex-col md:mt-3 lg:mt-[0.4dvh]">
+              {#each indexRows(section) as row (row.id)}
                 <li>
+                  {#if section.locked}
+                    <div
+                      aria-disabled="true"
+                      class="flex cursor-default items-baseline gap-4 py-[0.5dvh] text-[0.9375rem] leading-snug text-base-content/40 md:gap-5 md:py-2 md:text-lg lg:py-[0.4dvh] lg:text-base"
+                    >
+                      <span class="w-8 shrink-0 tabular-nums md:w-10">{section.num ?? i + 1}.{row.num}</span>
+                      <span>{row.title}</span>
+                    </div>
+                  {:else}
                   <a
-                    href="#{sub.id}"
-                    onclick={(e) => goTo(e, sub.id)}
+                    href="#{row.id}"
+                    onclick={(e) => goTo(e, row.id)}
                     data-row
-                    class="flex items-baseline gap-4 py-1.5 text-base leading-snug text-base-content/80 md:gap-5 md:py-2 md:text-lg transition-colors duration-150 hover:text-base-content"
+                    class="flex items-baseline gap-4 py-[0.5dvh] text-[0.9375rem] leading-snug text-base-content/80 md:gap-5 md:py-2 md:text-lg lg:py-[0.4dvh] lg:text-base transition-colors duration-150 hover:text-base-content"
                   >
-                    <span class="w-8 shrink-0 text-base-content/55 tabular-nums md:w-10">{i + 1}.{k + 1}</span>
-                    <span>{sub.title}</span>
+                    <span class="w-8 shrink-0 text-base-content/65 tabular-nums md:w-10">{section.num ?? i + 1}.{row.num}</span>
+                    <span>{row.title}</span>
                   </a>
+                  {/if}
                 </li>
               {/each}
             </ol>

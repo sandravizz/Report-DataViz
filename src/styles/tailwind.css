@@ -94,6 +94,19 @@
   --breakpoint-lg: 87.5rem;
 }
 
+/* LayerChart's Axis gives every label a 2px halo stroke by default, coloured
+   via a theme variable. An SVG presentation attribute never outranks a
+   stylesheet rule, so cascade layer order is the only lever that wins (from
+   main). `:not([stroke])` makes this a default rather than a ban: labels that
+   ask for nothing (the axis ticks) lose the inherited halo, while a label
+   that passes a real `stroke` prop (endLabelHalo, on end labels and
+   annotations) paints its own. */
+@layer utilities {
+  :where(.lc-text):not([stroke]) {
+    stroke: none;
+  }
+}
+
 /* THE DESKTOP (lg+) SCROLLY LAYOUT, SYMMETRIC (2026-09-29). Three columns
    around the viewport's centre line:
 
@@ -120,13 +133,26 @@
    than %: the rail is position:fixed and the others live in full-width
    sticky boxes, and vw gives all three the same centre line. */
 :root {
-  --fig-w: min(760px, 100vw - 760px);
-  --side-gap: 88px;
-  --side-w: min(20rem, (100vw - var(--fig-w)) / 2 - var(--side-gap) - 24px);
-  --rail-w: calc(var(--side-w) - 2.5rem);
-  /* No --rail-left: the rail is pinned to the window edge under the logo
-     (left-6 in ChapterRail), not to the figure. */
-  --desc-left: calc(50vw + var(--fig-w) / 2 + var(--side-gap));
+  /* MAIN'S TWO-COLUMN LAYOUT (ported 2026-12-21). The chapter rail beside
+     the figure is gone — the place is one line in the header
+     (ChapterRail.svelte) — so there are TWO columns, centred as a pair:
+
+       ←side→ [      pinned figure      ] ←pair→ [ description 16rem ] ←side→
+
+     The outer margins (--side-gap) and the gap between figure and text
+     (--pair-gap) grow with the window; the figure takes everything the
+     description leaves, up to 1120px.
+     At 1400: figure ~864. At 1470: figure ~920. At 1920: figure 1120.
+     Everything above about the rail and the symmetric layout is history. */
+  /* Outer margin, left of the figure and right of the description. */
+  --side-gap: max(48px, 7vw);
+  /* Gap between the figure and the description. */
+  --pair-gap: max(64px, 6vw);
+  --desc-w: 16rem;
+  --fig-w: min(1120px, 100vw - 2 * var(--side-gap) - var(--pair-gap) - var(--desc-w));
+  /* Left edge of the figure: the pair (figure, gap, description) centred. */
+  --fig-left: max(var(--side-gap), (100vw - var(--fig-w) - var(--pair-gap) - var(--desc-w)) / 2);
+  --desc-left: calc(var(--fig-left) + var(--fig-w) + var(--pair-gap));
 }
 
 /* Accent underline for a marked phrase in running text. A real underline, not

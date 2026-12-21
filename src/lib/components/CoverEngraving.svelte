@@ -37,6 +37,10 @@
     fade = null,
     label = "Line engraving of a lone figure standing at the edge of a sheer cliff above a fjord",
     lens = false,
+    // Called once, after the first frame of the engraving is on screen —
+    // Landing fades its title in on it (2026-12-21), so the outlined byline
+    // never stands on the empty ground while the photo is still loading.
+    onready = null,
   } = $props();
 
   let canvas = $state(null);
@@ -399,7 +403,11 @@
     img.onload = () => {
       sample = buildSampler(img);
       redraw();
+      // The frame redraw() queued has painted by the next one.
+      requestAnimationFrame(() => requestAnimationFrame(() => onready?.()));
     };
+    // A failed load must not leave the cover's title hidden.
+    img.onerror = () => onready?.();
     img.src = "/cover.jpg";
 
     // The tag's mono face may arrive after the first draw.

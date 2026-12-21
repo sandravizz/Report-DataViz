@@ -19,24 +19,25 @@
 <!-- No hairline (2026-09-30): the ending screen's engraved band runs right
      down to the footer, and a rule under the image read as a line cutting
      it off. -->
+<!-- Below md (2026-12-21, from main): ONE run-on paragraph at 11px, the
+     credits joined by commas, tight leading and padding — small print, not a
+     block of its own. md and up unchanged: imprint left, credit right. -->
 <footer class="bg-base-200 font-sans text-base-content">
   <div
-    class="flex flex-col gap-1.5 px-[6vw] pt-4.5 pb-5.5 lg:px-6 md:flex-row md:items-baseline md:justify-between md:gap-6"
+    class="block px-[6vw] pt-3 pb-4 text-[0.6875rem] leading-snug text-base-content/70 md:flex md:flex-row md:items-baseline md:justify-between md:gap-6 md:pt-4.5 md:pb-5.5 md:leading-normal lg:px-6"
   >
     <!-- FDL's own imprint, as findevlab.org's footer gives it. -->
-    <p class="text-[0.8125rem] leading-relaxed text-base-content/70">
-      <!-- Below md: name on one line, address on the next (the dot only
-           separates them where they share a line). -->
-      © 2026 Finance for Development Lab<span class="mx-1.5 hidden text-base-content/55 md:inline"
-        >·</span
-      ><br class="md:hidden" />48 boulevard Jourdan, 75014 Paris
+    <p class="inline md:block md:text-[0.8125rem] md:leading-relaxed">
+      © 2026 Finance for Development Lab<span class="md:hidden">, </span><span
+        class="mx-1.5 hidden text-base-content/55 md:inline">·</span
+      >48 boulevard Jourdan, 75014 Paris<span class="md:hidden">, </span>
     </p>
 
     <!-- Production credit, deliberately the quietest line on the page: small,
-         /55 (the lowest step that clears 4.5:1), a hairline underline that
-         only turns accent on hover. -->
-    <p class="text-xs text-base-content/55">
-      Web development and data visualization<br class="md:hidden" />
+         /55 from md (the lowest step that clears 4.5:1), a hairline underline
+         that only turns accent on hover. -->
+    <p class="inline md:block md:text-xs md:text-base-content/55">
+      Web development and data visualization
       by
       <a
         href="https://sandraviz.com"
