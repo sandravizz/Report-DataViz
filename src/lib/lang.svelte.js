@@ -3,19 +3,20 @@
 // reactive value the whole page reads; figures, sections and UI strings pick
 // their text from it (see localize below and `fr` on each figure file).
 //
-// The choice lives in the address as ?lang=fr, so the French version can be
-// shared as a link. It is read in +page.svelte's onMount, AFTER hydration:
-// the server always renders English, and switching before hydration would
-// leave the server's text in place.
-export const lang = $state({ v: "en" });
+// FRENCH BY DEFAULT (Sandra, 2026-12-21): the server renders French, and
+// English is the switch or the address ?lang=en (shareable as a link). The
+// address is read in +page.svelte's onMount, AFTER hydration: switching
+// before hydration would leave the server's text in place.
+export const DEFAULT_LANG = "fr";
+export const lang = $state({ v: DEFAULT_LANG });
 
 export function setLang(v) {
   lang.v = v === "fr" ? "fr" : "en";
   if (typeof window === "undefined") return;
   document.documentElement.lang = lang.v;
   const url = new URL(window.location.href);
-  if (lang.v === "fr") url.searchParams.set("lang", "fr");
-  else url.searchParams.delete("lang");
+  if (lang.v === DEFAULT_LANG) url.searchParams.delete("lang");
+  else url.searchParams.set("lang", lang.v);
   history.replaceState(history.state, "", url);
 }
 

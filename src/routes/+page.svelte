@@ -18,10 +18,12 @@
   import { onMount } from "svelte";
   import { lang, setLang, t, localize } from "$lib/lang.svelte.js";
 
-  // The language comes from the address (?lang=fr) once the page has
-  // hydrated; the server renders English (see $lib/lang.svelte.js).
+  // The language comes from the address (?lang=en, or the older ?lang=fr)
+  // once the page has hydrated; the server renders French, the default
+  // (see $lib/lang.svelte.js).
   onMount(() => {
-    if (new URL(window.location.href).searchParams.get("lang") === "fr") setLang("fr");
+    const asked = new URL(window.location.href).searchParams.get("lang");
+    if (asked === "en" || asked === "fr") setLang(asked);
   });
 
   // The PDF the closing call to action downloads. Drop FDL's file in
