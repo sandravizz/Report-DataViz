@@ -52,7 +52,7 @@ Branch columns: **main**, **tmpl** (`template`), **iw**, **kiel**
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 13 | Three layers: chapter, sub-chapter, figure, with heading-less passages | 2026-09-28, fdl | ? | ✓ | | | | ✓ | ✓ | ✓ |
 | 14 | Highlights section between cover and first chapter | 2026-10-19, carta | ? | ✓ | | | | ✓ | ✓ | ✓ |
-| 15 | Chapter divider band, under half a screen | 2026-10-27, carta | ? | ✓ | | | | ✓ | ✓ | ✓ |
+| 15 | Chapter divider band, under half a screen | 2026-10-27, carta | ? | ✓ | | | | | ✓ | ✓ |
 | 16 | Ending screen: title, publisher line, two buttons | 2026-09-30, fdl | ? | ✓ | | | | ✓ | ✓ | ✓ |
 | 17 | Locked chapters: in the Index, greyed, not on the page | 2026-10-27, carta | ? | ✓ | | | | | ✓ | ✓ |
 | 18 | Symmetric desktop layout: rail, centred figure, description column | 2026-09-29, fdl | ? | ✓ | | | | ✓ | ✓ | ✓ |
@@ -106,8 +106,8 @@ Sandra: "everything as on main", except locked chapters (row 17), which
 findevlab does not get. Findevlab keeps its own brand (Barlow and Kapra,
 black ink, the gold accent, the cover engraving) and its own ending screen
 (main's ending carries Sandra's portfolio pitch). Report-specific choices:
-the chapter bands are crops of the cover engraving with the title as the
-cover's gold plate; the y axis stays where findevlab had it (right, left
+no chapter band (Sandra, same day: the chapter opens on its title alone, in
+large type); the y axis stays where findevlab had it (right, left
 when series are named at the right edge); the panels findevlab has and main
 does not (area, stacked area and bars, overlapping areas, double) were
 kept and given the tap tooltips and tooltip card. Rows 31–35 are new today.

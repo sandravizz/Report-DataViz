@@ -191,16 +191,6 @@
     },
   ];
 
-  // THE CHAPTER BANDS (from main, 2026-12-21): each chapter opens on its
-  // own crop of the cover's engraved curve (option C), in turn — findevlab's
-  // stand-in for main's photo crops. Crops are in the 2000×1329 space the
-  // curve is drawn in (CoverEngraving.svelte): the slope's gentle start,
-  // the drop with its 2030 marker (the chapter on IDA's future), the foot.
-  const chapterCrops = [
-    { crop: { x: 0, y: 650, w: 1100, h: 679 }, focusU: 0.5 },
-    { crop: { x: 800, y: 300, w: 1100, h: 700 }, focusU: 0.6 },
-    { crop: { x: 100, y: 820, w: 1500, h: 509 }, focusU: 0.5 },
-  ];
 
   // ONE GROUND EVERYWHERE (2026-09-29). Text and pinned figures both sit on
   // base-200, the near-white teal (#f5f7f7). There used to be a white figure
@@ -342,37 +332,22 @@
   </section>
 
   {#each sections as section, i (section.id)}
-    {@const band = chapterCrops[i % chapterCrops.length]}
     <!-- The <section> wraps the whole chapter, its figures included: one text
          block per sub-chapter, each followed by its own figure run. Text is
          as tall as its text (docs/house-style.md); only the figure surface in
          ScrollySection sticks. -->
     <section id={section.id} class="font-sans text-base-content">
-      <!-- THE CHAPTER BAND (from main, 2026-12-21): under half a screen, so
-           it marks the turn of a chapter without stopping the read. A crop of
-           the cover engraving, a different one per chapter, and the chapter
-           title over it as the cover's gold plate (Kapra on accent bars, one
-           per line). The engraving is never dimmed or boxed for the title
-           (as on the cover): the plate carries its own ground. Centred
-           vertically at every size. -->
-      <div class="relative flex min-h-[44svh] items-center overflow-hidden bg-base-200 px-[6vw] py-16 lg:min-h-[46vh]">
-        <div class="absolute inset-0" aria-hidden="true">
-          <CoverEngraving
-            lens
-            motif="curve"
-            crop={band.crop}
-            focusU={band.focusU}
-            fade={{ top: 0.15, bottom: 0.15, left: 0.04, right: 0.04 }}
-            label="Line engraving, a detail of the cover"
-          />
-        </div>
+      <!-- THE CHAPTER OPENER (2026-12-21, Sandra): only the chapter title,
+           large, centred, on the report ground — no picture and no gold
+           plate (the engraved band with the plate looked odd). Findevlab's
+           display type: 32px climbing to 52px, leading 1.06, a hair of
+           negative tracking so a two-line title reads as one object. As tall
+           as its text plus its air, like every text block. -->
+      <div class="bg-base-200 px-[6vw] pt-20 pb-2 lg:pt-32">
         <h2
-          class="relative max-w-[18ch] font-display text-[1.625rem] leading-[1.45] font-normal text-balance sm:text-[2.25rem] lg:text-[3rem]"
+          class="mx-auto max-w-200 text-center text-[2rem] leading-[1.06] font-semibold tracking-[-0.012em] text-balance sm:text-[2.5rem] lg:text-[3.25rem]"
         >
-          <span
-            class="box-decoration-clone bg-accent px-[0.3em] pt-[0.12em] pb-[0.06em] text-accent-content"
-            >{section.title}</span
-          >
+          {section.title}
         </h2>
       </div>
       {#each section.subchapters as sub (sub.id)}
