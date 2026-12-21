@@ -9,8 +9,8 @@
   // has drawn in and its end label landed (~1.8s), plus a short pause; the
   // last step also waits for its callout (~2.8s). These follow the draw-in
   // timings in LineChartPanel.svelte's <style> — change them together.
-  const TEXT_AFTER_LINE_MS = 2100;
-  const TEXT_AFTER_CALLOUT_MS = 3100;
+  const TEXT_AFTER_LINE_MS = 1900;
+  const TEXT_AFTER_CALLOUT_MS = 2900;
   const textDelay = (i) =>
     pairs[i]?.annotations?.length ? TEXT_AFTER_CALLOUT_MS : TEXT_AFTER_LINE_MS;
 

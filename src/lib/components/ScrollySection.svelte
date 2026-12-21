@@ -50,8 +50,9 @@
   // callout have landed (DescriptionColumn), so a step is: line ~1.8s, pause,
   // text at ~2.1s (3.1s after the last step's callout), a beat to read, next
   // line. 4s held that order but read slow; 3s still does (text done by
-  // ~2.6s, the next line starts drawing at ~3.25s).
-  const AUTOPLAY_STEP_MS = 3000;
+  // ~2.6s, the next line starts drawing at ~3.25s). Then 2.6s (same day,
+  // "shorter pauses"): text in by ~2.4s, next line drawing at ~2.85s.
+  const AUTOPLAY_STEP_MS = 2600;
   // Pinned scroll for an autoplay figure: 80vh. Scrolling INSIDE the pin
   // leaves the play running — readers arrive still scrolling. (A first
   // version ended the play after a third of a screen of scroll, which fired
