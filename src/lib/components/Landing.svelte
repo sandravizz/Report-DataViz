@@ -128,8 +128,15 @@
        (50px, 72px at lg) so everything sits on one line. Phones show the
        icons too, a step smaller (never hide content). Ink, like the logo:
        the cover is the light engraving. -->
+  <!-- ROOM FOR BOTH HEADER CONTROLS (2026-12-21): the EN | FR switch now
+       sits beside the Index button ("Sommaire" in French, wider), so the
+       right padding reserves both (~11rem; ~14rem at lg) — the icons ran
+       under the switch. PHONES (below sm) have no width for logo, icons and
+       both controls on one line: the logo keeps the bar's line, centred in
+       its 50px (pt 11px), and the icons drop to a line of their own under
+       it — nothing hidden. -->
   <div
-    class="absolute inset-x-0 top-0 z-10 flex h-[50px] items-center justify-between gap-3 pr-[calc(6vw+5rem)] pl-[6vw] lg:h-[4.5rem] lg:pr-[calc(1.5rem+7rem)] lg:pl-6"
+    class="absolute inset-x-0 top-0 z-10 flex flex-col items-start gap-2 pt-[11px] pl-[6vw] sm:h-[50px] sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pt-0 sm:pr-[calc(6vw+11rem)] lg:h-[4.5rem] lg:pr-[calc(1.5rem+14rem)] lg:pl-6"
   >
     <a href="https://findevlab.org" target="_blank" rel="noopener" class="shrink-0 hover:opacity-70" aria-label="Finance for Development Lab">
       <img src="/fdl-logo-black.svg" alt="FDL — Finance for Development Lab" class="h-7 w-auto lg:h-8" />
