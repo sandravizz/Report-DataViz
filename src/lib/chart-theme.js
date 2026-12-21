@@ -244,12 +244,13 @@ export function tooltipCard(headerFormat) {
 // props) for narrow viewports where the desktop placement would run past the
 // plot edge; SVG text does not clip-or-wrap on its own, so reposition instead.
 export function resolveAnnotations(annotations, innerWidth) {
-  // The halo is applied here (from main), not baked into the presets in
-  // annotation-presets.js: those are built once at module scope, with no
-  // viewport to read. Merged UNDER the annotation's own label props, so a
-  // figure can still override or drop it. `mobile: false` drops an
-  // annotation below lg altogether.
-  const halo = endLabelHalo(innerWidth);
+  // NO HALO ADDED HERE on findevlab (Sandra, 2026-12-21: "so extrem mit
+  // weiß umrandet"). Main merges endLabelHalo into every callout; its labels
+  // sit on the bare ground, where the halo vanishes. Findevlab's callouts sit
+  // on the area washes, where an 8px ground-coloured halo reads as a thick
+  // white outline. End labels keep the halo they always had (it is set in
+  // endLabelAnnotation itself). `mobile: false` drops an annotation below lg
+  // altogether.
   const small = innerWidth < DESKTOP_MIN;
   return annotations
     .filter(({ mobile }) => !(small && mobile === false))
@@ -266,10 +267,7 @@ export function resolveAnnotations(annotations, innerWidth) {
               },
             }
           : annotation;
-      return {
-        ...resolved,
-        props: { ...resolved.props, label: { ...halo, ...resolved.props?.label } },
-      };
+      return resolved;
     });
 }
 
