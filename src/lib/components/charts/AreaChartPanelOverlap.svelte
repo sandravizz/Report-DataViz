@@ -66,8 +66,10 @@
         defaultYearTicks(pair.data, pair.xKey, innerWidth))
   );
 
-  // Datawrapper-style overlapping areas (layerchart's default series layout —
-  // NOT stacked): every series is drawn from the baseline, so where they
+  // Datawrapper-style overlapping areas — NOT stacked. Set explicitly as
+  // seriesLayout="overlap" (2026-12-21): LayerChart 2.9.1's default ("auto")
+  // STACKS several series, so after the update the grants area sat on top of
+  // the disbursements, ran past the axis and fell to zero where it ends: every series is drawn from the baseline, so where they
   // overlap the washes blend. All washes use the shared theme opacity —
   // de-emphasis comes from the series *color* (a muted tint) and a thinner
   // `lineWidth`, not from a weaker fill. List the de-emphasized series first —
@@ -108,6 +110,7 @@
   x={pair.xKey}
   yDomain={pair.yDomain}
   series={pair.series}
+  seriesLayout="overlap"
   legend={false}
   rule={false}
   {xPadding}
