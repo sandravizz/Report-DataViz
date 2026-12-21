@@ -122,20 +122,28 @@
    chapter rail is gone from the left — the place is one line in the header
    (ChapterRail.svelte) — so there are TWO columns now, centred as a pair:
 
-     ←40→ [        pinned figure        ] ←40→ [ description 16rem ] ←40→
+     ←side→ [      pinned figure      ] ←pair→ [ description 16rem ] ←side→
 
-   The figure takes everything the description leaves, up to 1280px.
-   At 1400: figure 1024. At 1470: figure 1094. At 1920: figure 1280.
+   (2026-12-21: more air everywhere. The outer margins (--side-gap) and the
+   gap between figure and text (--pair-gap) now grow with the window, and
+   the figure is capped at 1120px, not 1280. The figure and the
+   description also sit 1.5rem lower, clear of the header; the chapter line
+   in the header stays where it is.)
+   The figure takes everything the description leaves, up to 1120px.
+   At 1400: figure ~864. At 1470: figure ~920. At 1920: figure 1120.
    Everything above about the rail and the symmetric layout is history.
 
    Used only by lg: classes, so the values below lg are never read. vw rather
    than %: the rail is position:fixed and the others live in full-width
    sticky boxes, and vw gives all three the same centre line. */
 :root {
-  --side-gap: 40px;
-  --fig-w: min(1280px, 100vw - 3 * var(--side-gap) - var(--desc-w));
+  /* Outer margin, left of the figure and right of the description. */
+  --side-gap: max(48px, 7vw);
+  /* Gap between the figure and the description. */
+  --pair-gap: max(64px, 6vw);
+  --fig-w: min(1120px, 100vw - 2 * var(--side-gap) - var(--pair-gap) - var(--desc-w));
   /* Left edge of the figure: the pair (figure, gap, description) centred. */
-  --fig-left: max(var(--side-gap), (100vw - var(--fig-w) - var(--side-gap) - var(--desc-w)) / 2);
+  --fig-left: max(var(--side-gap), (100vw - var(--fig-w) - var(--pair-gap) - var(--desc-w)) / 2);
   /* (2026-11-14: 40px clear, not 64 — the column is narrower now and needs
      the measure more than the margin.)
      The description's own width: like --side-w but keeping 64px clear of the
@@ -146,7 +154,7 @@
   --desc-w: 16rem;
   /* No --rail-left: the rail is pinned to the window edge under the logo
      (left-6 in ChapterRail), not to the figure. */
-  --desc-left: calc(var(--fig-left) + var(--fig-w) + var(--side-gap));
+  --desc-left: calc(var(--fig-left) + var(--fig-w) + var(--pair-gap));
 }
 
 /* Accent underline for a marked phrase in running text, as on main: a solid

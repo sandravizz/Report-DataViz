@@ -140,7 +140,7 @@
             circle: { fill: s.color, stroke: "none", class: reveal },
             label: {
               fill: s.color,
-              class: reveal ? `text-xs font-light ${reveal}` : "text-xs font-light",
+              class: reveal ? `text-xs lg:text-sm font-normal ${reveal}` : "text-xs lg:text-sm font-normal",
             },
           },
           mobile: endLabelMobileWrap,

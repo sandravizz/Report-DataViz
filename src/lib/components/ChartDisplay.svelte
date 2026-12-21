@@ -3,7 +3,19 @@
   import FigureFooter from "./FigureFooter.svelte";
   import { figureProgress, figureText } from "$lib/figure-progress.js";
 
-  let { pairs, activeIndex, stepPosition, holdSteps = 0, inView = true } = $props();
+  // `player` / `playId` / `progressOverride`: an AUTOPLAY figure
+  // (ScrollySection.svelte) — the round play/pause/replay button, the replay
+  // counter that re-mounts the charts, and the clock-driven loading bar.
+  let {
+    pairs,
+    activeIndex,
+    stepPosition,
+    holdSteps = 0,
+    inView = true,
+    player = null,
+    playId = 0,
+    progressOverride = null,
+  } = $props();
 
   // A figure's own scroll progress, 0 → 1, for scroll-driven panels
   // (lib/figure-progress.js, shared with DescriptionColumn).
@@ -22,7 +34,10 @@
   // lands the rail at 33%, chart 2 at 66%, the last chart always at a flat
   // 100% (rather than only reaching 100% at the very last pixel of the
   // pinned scroll range).
-  let stepProgress = $derived((activeIndex + 1) / pairs.length);
+  let stepProgress = $derived(progressOverride ?? (activeIndex + 1) / pairs.length);
+  let playLabel = $derived(
+    player?.state === "playing" ? "Pause" : player?.state === "ended" ? "Replay" : "Play"
+  );
 </script>
 
 <!-- Below lg the header is a fixed bar, 50px since its logo and Index
@@ -51,12 +66,12 @@
      collapses and expands mid-scroll, so the figure re-laid-out on every
      scroll and the chart visibly stretched and squeezed. svh is the stable
      small viewport (bar shown) — the figure always fits and never moves. -->
-<div class="absolute inset-x-0 top-[4.25rem] mx-auto w-[88vw] lg:top-[4.75rem] lg:right-auto lg:left-(--fig-left) lg:mx-0 lg:w-(--fig-w)">
+<div class="absolute inset-x-0 top-[4.25rem] mx-auto w-[88vw] lg:top-[6.25rem] lg:right-auto lg:left-(--fig-left) lg:mx-0 lg:w-(--fig-w)">
   <!-- Keyed by index: the bar/area comparison pair of Figure 1 shares one
        title, so titles are no longer unique. -->
   {#each pairs as pair, i (i)}
     <div
-      class="absolute inset-x-0 top-0 flex h-[calc(100svh-5.75rem)] flex-col transition-opacity duration-500 ease-[ease] lg:h-[calc(100svh-7.75rem)]"
+      class="absolute inset-x-0 top-0 flex h-[calc(100svh-5.75rem)] flex-col transition-opacity duration-500 ease-[ease] lg:h-[calc(100svh-9.75rem)]"
       style:opacity={i === activeIndex ? 1 : 0}
       style:pointer-events={i === activeIndex ? "auto" : "none"}
       bind:this={figureRefs[i]}
@@ -88,6 +103,28 @@
              Phone/tablet only (lg:hidden): at lg the interpretation is the
              description column beside the figure. aria-label keeps the full
              name for screen readers. -->
+        {#if player}
+          <!-- AUTOPLAY BUTTON (2026-12-21): round, in the PNG/CSV buttons'
+               soft fill, accent green on hover or tap. Pause while playing,
+               play when paused, replay at the end. Heroicons 20px solid. -->
+          <button
+            type="button"
+            class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content lg:size-7"
+            aria-label={playLabel}
+            title={playLabel}
+            onclick={player.toggle}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="size-3.5">
+              {#if player.state === "playing"}
+                <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
+              {:else if player.state === "ended"}
+                <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z" clip-rule="evenodd" />
+              {:else}
+                <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
+              {/if}
+            </svg>
+          </button>
+        {/if}
         <button
           type="button"
           class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-base-content/10 active:bg-base-content/16 lg:hidden"
@@ -166,7 +203,11 @@
       <div class="flex min-h-0 flex-1 gap-6">
         <!-- `active` drives LineChartPanel's one-shot line draw-in
              (docs/scrolly-line-draw-in.md). -->
-        <ChartPanel {pair} active={i === activeIndex && inView} />
+        <!-- Keyed on playId: a replay re-mounts the chart, so its one-shot
+             draw-in plays again. -->
+        {#key playId}
+          <ChartPanel {pair} active={i === activeIndex && inView} />
+        {/key}
       </div>
 
       <FigureFooter {pair} figureEl={figureRefs[i]} number={pair.number} progress={stepProgress} />
@@ -188,7 +229,15 @@
         <!-- HTML for the same reason as DescriptionColumn: the description may
              carry a `mark.accent-mark`. Authored copy from $lib/data/figures.
              A story figure's text is its CURRENT note (`pair.notes`). -->
-        {@html figureText(pairs[activeIndex], progressOf(activeIndex))}
+        {#if player}
+          <!-- An autoplay figure builds its text up (DescriptionColumn):
+               every description so far, in order. -->
+          {#each pairs.slice(0, activeIndex + 1) as p, k (k)}
+            <span class="block {k > 0 ? 'mt-3' : ''}">{@html p.description}</span>
+          {/each}
+        {:else}
+          {@html figureText(pairs[activeIndex], progressOf(activeIndex))}
+        {/if}
       </p>
     </div>
     <form method="dialog" class="modal-backdrop"><button>close</button></form>

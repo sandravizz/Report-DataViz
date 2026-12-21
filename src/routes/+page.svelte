@@ -47,9 +47,9 @@
       subchapters: [
         {
           body: [
-            "The Global Justice Report attempts to set out a new vision for global progress in the 21st century: <mark class=\"accent-mark\">grounding human development and equality in planetary habitability</mark>. It explores the conditions under which the world could move toward this horizon and traces an economically and ecologically consistent transition path from 2026 to 2100.",
-            "Its main conclusion is simple: it is possible to reconcile planetary habitability and high well-being for all, but only if the transformation rests on three pillars simultaneously. Fast decarbonization of energy systems is necessary. But we also need a major shift toward sufficiency \u2013 understood as a sharp reduction in labour hours and material footprint and large changes in consumption patterns, food habits, land use, and forest cover. In addition, neither decarbonization nor sufficiency can be financed and politically sustained without a drastic reduction in inequality of income, wealth and power, both between countries and within them. The compression of global inequality is not only compatible with deep decarbonization; it is a necessary condition for shared prosperity on a finite planet.",
-            "The Global Justice Report is the first attempt to propose a fully quantified plan going in this direction, combining four dimensions that today's debates often treat separately: redistribution at the world scale, a deep reform of the international financial and economic order, a radical transformation of energy systems, and substantial shifts in consumption patterns. Compared to most climate scenarios, including by the Intergovernmental Panel on Climate Change (IPCC), <mark class=\"accent-mark\">the main novelty is that we model all four dimensions together and place inequality and sufficiency at the center of the analysis</mark>.",
+            "The Global Justice Report sets out a new vision for progress in the 21st century: human development and equality grounded in planetary habitability, with a transition path from 2026 to 2100.",
+            "Its conclusion is simple. <mark class=\"accent-mark\">A habitable planet and high well-being for all can be reconciled</mark>, but only if three things happen at once: fast decarbonization, a shift toward sufficiency, and a drastic cut in inequality between and within countries. Without the last, the first two can be neither financed nor politically sustained.",
+            "What is new is the scope. The report models redistribution, financial reform, energy and consumption together, and puts inequality and sufficiency at the centre, which most climate scenarios, the IPCC's included, do not.",
           ],
           charts: [figures.incomeGap],
         },
@@ -61,7 +61,7 @@
       subchapters: [
         {
           body: [
-            "The first element of sufficiency in the Global Justice Platform is a large reduction in working hours: from about 2,100 hours to 1,000 hours per year per employed person, between 2025 and 2100 (Figure 2). As observed in historical episodes of working-time reduction, productivity growth makes such reductions possible.",
+            "Sufficiency starts with time. The Platform would roughly halve working hours by 2100 (Figure 2), which rising productivity makes possible, as it has in past reductions of the working week.",
           ],
           charts: [figures.workHours],
         },
@@ -73,7 +73,7 @@
       subchapters: [
         {
           body: [
-            "The Global Justice Platform aims at substantial compression of national income and wealth scales over 2026-2100. Global wealth and income taxes are designed both to raise the resources needed by the Global Justice Fund and to curb the concentration of income, wealth, and power at the top of the world distribution.",
+            "The Platform would flatten income and wealth within countries from 2026 on. Global taxes on wealth and income do two jobs: they fund the Global Justice Fund and curb the concentration of income, wealth and power at the top.",
           ],
           charts: figures.incomeSharesSteps,
         },
@@ -82,7 +82,7 @@
         // the report's own conclusion from Chapter 1's introduction.
         {
           body: [
-            "Taken together, the three chapters describe one transition: higher and more equal incomes, shorter working hours and a far flatter income scale. <mark class=\"accent-mark\">Planetary habitability and high well-being for all can be reconciled</mark>, but only if fast decarbonization, sufficiency and a drastic reduction in inequality move forward at the same time.",
+            "Taken together, the three chapters describe one transition: higher and more equal incomes, shorter working hours and a far flatter income scale. <mark class=\"accent-mark\">It only works if decarbonization, sufficiency and lower inequality advance together</mark>.",
           ],
           charts: [],
         },
@@ -445,7 +445,9 @@
         </p>
       </div>
       <!-- "Full report" wears the figures' hairline outline; "More from …"
-           is the Index button's soft-fill twin. Both open in a new tab, so
+           is the Index button's soft-fill twin. On hover/tap (2026-12-21) the
+           outline turns accent green; the soft fill washes green like Index.
+           Both open in a new tab, so
            the report stays open. EQUAL WIDTH: the stack is w-max and
            stretches both to the wider one; both 32px tall at every size. -->
       <div class="flex w-max shrink-0 flex-col items-stretch gap-2.5">
@@ -453,20 +455,22 @@
           href={fullReportHref}
           target="_blank"
           rel="noopener"
-          class="group inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-white/55 px-4 font-sans text-xs tracking-wide text-white transition-colors duration-200 hover:border-white active:border-white"
+          class="group inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-white/55 px-4 font-sans text-xs tracking-wide text-white transition-colors duration-200 hover:border-accent active:border-accent"
         >
           <!-- Heroicons arrow-top-right (20px solid): it opens the source
                report's page, it does not download a file. -->
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="size-3.5">
             <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z" clip-rule="evenodd" />
           </svg>
-          <RollText text="Full report" />
+          <!-- Plain text, no roll (Sandra, 2026-12-21): only the outline
+               reacts on hover. -->
+          <span>Full report</span>
         </a>
         <a
           href={moreHref}
           target="_blank"
           rel="noopener"
-          class="group h-8 cursor-pointer rounded-md bg-white/15 px-4 py-1.5 text-center font-display text-sm tracking-wide text-white uppercase transition-colors duration-200 hover:bg-white/25 active:bg-white/30"
+          class="group h-8 cursor-pointer rounded-md bg-white/15 px-4 py-1.5 text-center font-display text-sm tracking-wide text-white uppercase transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content"
         >
           <RollText text={moreLabel} />
         </a>

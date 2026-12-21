@@ -41,7 +41,7 @@ export default {
   title: "Using Productivity Gains to Reduce Work Hours",
   subtitle: "Average Annual Labour Hours per Employed Individual, 1800–2100",
   description:
-    "In the Sustainable Convergence scenario, annual labour hours decline from about 2,100 to 1,000 hours globally between 2025 and 2100 so as to reduce material production and consumption. Annual hours around 3,000 ≈ 60 hours per week all year long; <mark class=\"accent-mark\">around 1,000 ≈ 25 hours per week during 40 weeks (12 weeks in paid vacation)</mark>.",
+    "Working hours fell for a century, then stalled around 1975. <mark class=\"accent-mark\">The Platform would halve them again by 2100</mark>, in every region alike, turning productivity gains into time rather than more consumption.",
   source: "Sources & series: gjp.wid.world (F2)",
   sourceUrl: "https://gjp.wid.world",
   kind: "line",

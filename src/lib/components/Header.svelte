@@ -226,12 +226,12 @@
         aria-haspopup="dialog"
         aria-label="Index"
         class="group pointer-events-auto h-6.5 cursor-pointer rounded-md px-3 py-1 font-display text-xs tracking-wide lg:h-8 lg:px-4 lg:py-1.5 lg:text-sm uppercase transition-colors duration-200 {overCover
-          ? 'bg-white/15 text-white hover:bg-white/25 active:bg-white/30'
-          : 'bg-base-content/6 text-base-content hover:bg-base-content/10 active:bg-base-content/16'}"
+          ? 'bg-white/15 text-white hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content'
+          : 'bg-base-content/6 text-base-content hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content'}"
       >
         <!-- The word at every size — no hamburger on phones (Sandra,
-             2026-09-29). active: darkens the fill on a tap, where there is
-             no hover. -->
+             2026-09-29). Hover and tap wash it accent green (2026-12-21),
+             like the PNG/CSV buttons in FigureFooter.svelte. -->
         <RollText text="Index" />
       </button>
     </nav>

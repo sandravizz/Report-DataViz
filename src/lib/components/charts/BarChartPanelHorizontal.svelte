@@ -70,14 +70,15 @@
         // so they take the report's body ink and its normal weight. `ink`
         // read too light against the bars beside them.
         fill: nameInk,
-        class: "text-xs font-normal",
+        class: "text-xs lg:text-sm font-normal",
         textAnchor: "start",
         dx: -labelGutter,
         width: labelGutter,
         truncate: false,
         // Axis defaults tick labels to an 11px line height, which is tighter
-        // than the 12px text-xs font and makes wrapped lines overlap.
-        lineHeight: "12px",
+        // than the font and makes wrapped lines overlap. 14px text from lg up
+        // gets a matching 16px line.
+        lineHeight: innerWidth < DESKTOP_MIN ? "12px" : "16px",
       },
     },
     labels: {
@@ -85,7 +86,7 @@
       // one chart would flatten the hierarchy. They gain their readability
       // from weight instead of colour.
       ...tickLabelProps,
-      class: "text-xs font-normal",
+      class: "text-xs lg:text-sm font-normal",
       format: (d) => `${pair.valuePrefix ?? ""}${formatNumber(d)}`,
     },
     tooltip: {

@@ -76,7 +76,7 @@
         href={pair.sourceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="underline decoration-base-content/35 underline-offset-2 transition-colors duration-200 hover:text-base-content hover:decoration-base-content"
+        class="underline decoration-base-content/35 decoration-1 underline-offset-2 transition-colors duration-200 hover:text-base-content hover:decoration-accent hover:decoration-2"
         >{pair.source.slice(sourceLead.length)}</a
       >{pair.sourceNote ?? ""}
     {:else}
@@ -109,32 +109,29 @@
        changes, only the size. The closing "Full report" button in
        +page.svelte wears the same style but stays h-8 everywhere, to pair
        with "More from SandraViz". -->
-  <!-- PNG + CSV as ONE SPLIT CONTROL (2026-11-10): two full pills side by
-       side read as twice the furniture, so they share one outline — the
-       download glyph once, then PNG | CSV split by a hairline. Same outline,
-       type and roll as before; each half washes on hover, the whole outline
-       darkens. A step shorter at lg (h-7, was h-8). A figure without `csv`
-       shows the PNG half alone. -->
-  <div
-    class="inline-flex h-6 shrink-0 items-stretch overflow-hidden rounded-md border border-base-content/28 font-sans text-[11px] tracking-wide text-base-content/75 transition-colors duration-200 hover:border-base-content/70 md:text-xs lg:h-7"
-  >
-    <span class="flex items-center pl-2 lg:pl-2.5" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3.5 text-base-content">
-        <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v6.19l1.72-1.72a.75.75 0 1 1 1.06 1.06l-3 3a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l1.72 1.72V3.75A.75.75 0 0 1 10 3ZM3.75 13a.75.75 0 0 1 .75.75v1.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-1.5a.75.75 0 0 1 1.5 0v1.5A2.25 2.25 0 0 1 14.75 17h-9.5A2.25 2.25 0 0 1 3 14.75v-1.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
-      </svg>
-    </span>
+  <!-- 2026-12-21: TWO SOFT-FILL BUTTONS in the Index button's style (Sandra:
+       no grey stroke). Ink at 6% fill, no outline, accent green on hover or
+       tap, label rolls (RollText). Each carries its own download glyph, so
+       the arrow belongs to both actions, not to PNG alone. Replaces the
+       outlined split control of 2026-11-10. -->
+  <div class="flex shrink-0 items-center gap-1.5">
     <button
       type="button"
       aria-label="Download PNG"
-      class="group inline-flex cursor-pointer items-center px-2 transition-colors duration-200 hover:bg-base-content/6 hover:text-base-content active:bg-base-content/6 active:text-base-content disabled:cursor-wait disabled:opacity-60 lg:px-2.5 pl-1.5 lg:pl-1.5"
+      class="group inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-base-content/6 px-2 font-sans text-[11px] tracking-wide text-base-content uppercase transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content disabled:cursor-wait disabled:opacity-60 md:text-xs lg:h-7 lg:gap-1.5 lg:px-2.5"
       disabled={downloading}
       onclick={handleDownload}
     >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3.5 shrink-0" aria-hidden="true">
+        <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v6.19l1.72-1.72a.75.75 0 1 1 1.06 1.06l-3 3a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l1.72 1.72V3.75A.75.75 0 0 1 10 3ZM3.75 13a.75.75 0 0 1 .75.75v1.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-1.5a.75.75 0 0 1 1.5 0v1.5A2.25 2.25 0 0 1 14.75 17h-9.5A2.25 2.25 0 0 1 3 14.75v-1.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+      </svg>
       <RollText text={downloading ? "Exporting…" : "PNG"} />
     </button>
     {#if pair.csv}
-      <span class="my-1.5 w-px bg-base-content/20" aria-hidden="true"></span>
-      <button type="button" aria-label="Download CSV" class="group inline-flex cursor-pointer items-center px-2 transition-colors duration-200 hover:bg-base-content/6 hover:text-base-content active:bg-base-content/6 active:text-base-content disabled:cursor-wait disabled:opacity-60 lg:px-2.5" onclick={handleCsvDownload}>
+      <button type="button" aria-label="Download CSV" class="group inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-base-content/6 px-2 font-sans text-[11px] tracking-wide text-base-content uppercase transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content disabled:cursor-wait disabled:opacity-60 md:text-xs lg:h-7 lg:gap-1.5 lg:px-2.5" onclick={handleCsvDownload}>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3.5 shrink-0" aria-hidden="true">
+        <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v6.19l1.72-1.72a.75.75 0 1 1 1.06 1.06l-3 3a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06l1.72 1.72V3.75A.75.75 0 0 1 10 3ZM3.75 13a.75.75 0 0 1 .75.75v1.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-1.5a.75.75 0 0 1 1.5 0v1.5A2.25 2.25 0 0 1 14.75 17h-9.5A2.25 2.25 0 0 1 3 14.75v-1.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+      </svg>
         <RollText text="CSV" />
       </button>
     {/if}

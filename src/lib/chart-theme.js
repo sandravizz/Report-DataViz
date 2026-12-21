@@ -20,7 +20,10 @@ export const chartSurface = "#EFF1EF";
 // Deliberately no `stroke`: it would be an SVG presentation attribute, which
 // can never outrank LayerChart's own stylesheet rule for the axis-label halo.
 // That halo is killed globally in tailwind.css's `@layer utilities` instead.
-export const tickLabelProps = { fill: ink, class: "text-xs font-light" };
+// 12px on phones and tablets, 14px from lg up (2026-12-21, GJ report only):
+// 14px is the chart-text size the ONS and EU dataviz guides ask for, 12px
+// their floor, kept where width is scarce.
+export const tickLabelProps = { fill: ink, class: "text-xs lg:text-sm font-normal" };
 
 // X AXIS, Bloomberg style (ported from paris-demo, 2026-12-16): an ink axis
 // line with a short tick under every label. `stroke` colours the rule and the
@@ -57,8 +60,13 @@ export const yAxisProps = {
 export const gridStroke = gridLine;
 
 // Room at the left end of the range for the y labels: "3,500" at text-xs
-// (~27px) plus a gap before the data.
-const Y_LABEL_ROOM = 36;
+// (~27px) plus a gap before the data; at the desktop's text-sm (~32px) it
+// needs more. 2026-12-21: the gap itself widened too (Sandra, Figure 2: the
+// lines started too close to the labels), to ~16px on phones, ~28px on
+// desktop.
+function yLabelRoom(innerWidth) {
+  return innerWidth < DESKTOP_MIN ? 44 : 60;
+}
 // Space end labels need to the right of the last data point. Phones get
 // less — width is scarce there.
 function endLabelSpace(innerWidth) {
@@ -72,7 +80,7 @@ function endLabelSpace(innerWidth) {
 // and past the last tick. Left: the y labels' room. Right: the end labels'
 // space, or a 6px overhang without them.
 export function plotXPadding(innerWidth, hasEndLabels = false) {
-  return [Y_LABEL_ROOM, hasEndLabels ? endLabelSpace(innerWidth) : 6];
+  return [yLabelRoom(innerWidth), hasEndLabels ? endLabelSpace(innerWidth) : 6];
 }
 
 // Chart padding once the y labels live inside the range: no gutter on

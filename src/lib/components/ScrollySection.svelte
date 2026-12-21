@@ -35,7 +35,31 @@
   let holdVh = $derived(
     pairs.length > 1 ? (pairs[pairs.length - 1].holdVh ?? HOLD_VH) : (pairs[0]?.holdVh ?? 0)
   );
-  let heightVh = $derived((pairs.length - 1) * STEP_VH + BASE_VH + holdVh);
+  // AUTOPLAY (2026-12-21, Sandra): a figure whose pairs carry `autoplay`
+  // plays its steps on a TIMER instead of with the scroll — scroll-driven
+  // steps lose readers. It pins for a short stretch only; once pinned it
+  // starts on its own, a round play/pause/replay button sits in the figure,
+  // and only once the figure has scrolled COMPLETELY off the screen while it
+  // plays does it jump to its final step.
+  let autoplay = $derived(Boolean(pairs[0]?.autoplay));
+  // Each step's dwell on the timer: the line draws in by ~1.6s and its end
+  // label lands by ~1.8s, then a short beat before the next line. Was 6s;
+  // Sandra (same day): far too slow with a replay button there — keep the
+  // draw-in speed, shorten the pause. The text can be re-read on pause.
+  // Then (Sandra, same day) each step's text waits until its line, label and
+  // callout have landed (DescriptionColumn), so a step is: line ~1.8s, pause,
+  // text at ~2.1s (3.1s after the last step's callout), a beat to read, next
+  // line. 4s held that order but read slow; 3s still does (text done by
+  // ~2.6s, the next line starts drawing at ~3.25s).
+  const AUTOPLAY_STEP_MS = 3000;
+  // Pinned scroll for an autoplay figure: 80vh. Scrolling INSIDE the pin
+  // leaves the play running — readers arrive still scrolling. (A first
+  // version ended the play after a third of a screen of scroll, which fired
+  // on the reader's own arrival and skipped straight to the last step.)
+  const AUTOPLAY_VH = 180;
+  let heightVh = $derived(
+    autoplay ? AUTOPLAY_VH : (pairs.length - 1) * STEP_VH + BASE_VH + holdVh
+  );
 
   let containerEl;
 
@@ -86,7 +110,97 @@
     stepRange > 0 ? Math.min(1, Math.max(0, (scrollY - containerTop) / stepRange)) : 0
   );
 
-  let activeIndex = $derived(Math.round(progress * (pairs.length - 1)));
+  let scrollIndex = $derived(Math.round(progress * (pairs.length - 1)));
+
+  // Autoplay state: "idle" (not reached yet), "playing", "paused", "ended".
+  let playState = $state("idle");
+  let elapsed = $state(0);
+  // Bumped on replay: ChartDisplay re-mounts the charts on it so their
+  // one-shot line draw-in runs again.
+  let playId = $state(0);
+  // A frame or two with the charts inactive after a replay, so the draw-in
+  // has a "before" to transition from. Before the play starts ("idle") the
+  // charts are inactive too: the first line draws in WITH the play, not as
+  // the figure scrolls into view.
+  let resetting = $state(false);
+  let total = $derived(pairs.length * AUTOPLAY_STEP_MS);
+
+  let pinned = $derived(
+    scrollY >= containerTop - 2 && scrollY <= containerTop + containerHeight - vh
+  );
+
+  function play() {
+    playState = "playing";
+  }
+  function finish() {
+    elapsed = total;
+    playState = "ended";
+  }
+  function replay() {
+    elapsed = 0;
+    playId += 1;
+    resetting = true;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resetting = false;
+        play();
+      })
+    );
+  }
+  function togglePlay() {
+    if (playState === "playing") playState = "paused";
+    else if (playState === "ended") replay();
+    else play();
+  }
+
+  // Start on its own the first time it pins. Readers who ask for reduced
+  // motion get the finished figure, with the button to play it.
+  $effect(() => {
+    if (!autoplay || playState !== "idle" || !pinned) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+    else play();
+  });
+
+  // The clock: elapsed advances only while playing.
+  $effect(() => {
+    if (playState !== "playing") return;
+    let last = performance.now();
+    let frame;
+    const tick = (now) => {
+      elapsed = Math.min(total, elapsed + (now - last));
+      last = now;
+      if (elapsed >= total) {
+        playState = "ended";
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  });
+
+  // The figure is COMPLETELY off the screen (scrolled on past it, or back
+  // above it) while it plays or is paused: jump to the end, so it is never
+  // left half-told. Not while it is still partly visible — readers overshoot
+  // a little, and a jump they can see is jarring (Sandra, 2026-12-21).
+  let offScreen = $derived(
+    containerHeight > 0 &&
+      (scrollY >= containerTop + containerHeight || scrollY + vh <= containerTop)
+  );
+  $effect(() => {
+    if (playState !== "playing" && playState !== "paused") return;
+    if (offScreen) finish();
+  });
+
+  let playIndex = $derived(
+    Math.min(pairs.length - 1, Math.floor(elapsed / AUTOPLAY_STEP_MS))
+  );
+  let activeIndex = $derived(autoplay ? playIndex : scrollIndex);
+  // The loading bar fills with the clock, not in step-sized jumps.
+  let playProgress = $derived(autoplay ? Math.min(1, elapsed / total) : null);
+  let player = $derived(
+    autoplay ? { state: playState, toggle: togglePlay } : null
+  );
   // activeIndex is 0 even while the section is below the fold, so the line
   // draw-in gates on this instead (docs/scrolly-line-draw-in.md; kept from
   // main through the paris-demo port).
@@ -129,7 +243,7 @@
       data-chapter={chapterId}
       data-step={i}
       class="pointer-events-none absolute left-0 h-px w-px"
-      style:top={pairs.length > 1
+      style:top={pairs.length > 1 && !autoplay
         ? `calc(${i / (pairs.length - 1)} * (100% - ${100 + holdVh}vh))`
         : "0px"}
     ></div>
@@ -137,7 +251,22 @@
   <!-- data-scrolly marks the figure surface: ChapterRail reads it to tint its
        hover panel to whatever is behind the rail (docs in ChapterRail.svelte). -->
   <div data-scrolly class="sticky top-0 h-screen overflow-hidden bg-base-200">
-    <ChartDisplay {pairs} {activeIndex} {stepPosition} {holdSteps} {inView} />
-    <DescriptionColumn {pairs} {activeIndex} {stepPosition} {holdSteps} />
+    <ChartDisplay
+      {pairs}
+      {activeIndex}
+      stepPosition={autoplay ? activeIndex : stepPosition}
+      {holdSteps}
+      inView={inView && !resetting && (!autoplay || playState !== "idle")}
+      {player}
+      {playId}
+      progressOverride={playProgress}
+    />
+    <DescriptionColumn
+      {pairs}
+      {activeIndex}
+      stepPosition={autoplay ? activeIndex : stepPosition}
+      {holdSteps}
+      textIndex={autoplay && (playState === "idle" || resetting) ? -1 : activeIndex}
+    />
   </div>
 </div>
