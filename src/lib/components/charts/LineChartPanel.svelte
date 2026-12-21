@@ -1,25 +1,25 @@
 <script>
   import { AnnotationPoint, AnnotationRange, LineChart, Spline } from "layerchart";
   import { curveMonotoneX } from "d3-shape";
-  import { xAxisProps, yAxisFor, yTicks, chartPadding, plotXPadding, resolveAnnotations, endLabelAnnotation, desktopTooltips, halfCenturyTicksOnMobile, defaultYearTicks, yearTickFormat, tooltipHeaderYear } from "$lib/chart-theme";
+  import { xAxisProps, yAxisFor, yTicks, chartPadding, plotXPadding, resolveAnnotations, endLabelAnnotation, halfCenturyTicksOnMobile, defaultYearTicks, yearTickFormat, tooltipHeaderYear, tooltipCard, chartSurface, gridStroke, DESKTOP_MIN } from "$lib/chart-theme";
   import { formatNumber } from "$lib/format";
+  import { TapTooltip } from "$lib/tapTooltip.svelte.js";
 
   let { pair } = $props();
   let innerWidth = $state(1024);
 
-  // The FT-style white casing that separates crossing lines reads too heavy
-  // at phone plot sizes, so both the line and its halo thin down on mobile
-  // (same <1024 threshold as the rest of the chart theme).
+  // The FT-style casing that separates crossing lines reads too heavy at
+  // phone plot sizes, so both the line and its halo thin down below lg.
   const lineStyle = $derived({
     curve: curveMonotoneX,
-    strokeWidth: innerWidth < 1024 ? 2 : 2.5,
+    strokeWidth: innerWidth < DESKTOP_MIN ? 2 : 2.5,
     "stroke-linejoin": "round",
     "stroke-linecap": "round",
   });
   const casingStyle = $derived({
     ...lineStyle,
-    stroke: "var(--color-base-200)",
-    strokeWidth: innerWidth < 1024 ? 4.5 : 6.5,
+    stroke: chartSurface,
+    strokeWidth: innerWidth < DESKTOP_MIN ? 4.5 : 6.5,
   });
 
   // Thousands grouping and at most two decimals — $lib/format.js.
@@ -47,6 +47,12 @@
   const namesOnRight = $derived(endLabelAnnotations.length > 0);
   const xPadding = $derived(plotXPadding(innerWidth, namesOnRight));
   const padding = chartPadding();
+
+  // Tooltip pins on click/tap, so it works on phones too
+  // (lib/tapTooltip.svelte.js; replaces the desktop-only tooltips of
+  // docs/tooltip-mobile-freeze-bug.md).
+  let context = $state();
+  const tip = new TapTooltip(() => context);
 </script>
 
 <svelte:window bind:innerWidth />
@@ -59,7 +65,8 @@
   legend={false}
   rule={false}
   {xPadding}
-  tooltipContext={desktopTooltips(innerWidth)}
+  bind:context
+  tooltipContext={tip.props}
   {padding}
   props={{
     xAxis: { ...xAxisProps, ticks: xTicks, format: pair.xTickFormat ?? yearTickFormat(xTicks) },
@@ -71,8 +78,9 @@
     // Header is the year alone — the data is annual, so LayerChart's default
     // "1 January 2035" is precision the figures never had. A figure can still
     // override it with pair.tooltipHeaderFormat.
+    // Shared card (chart-theme tooltipCard), tighter below lg.
     tooltip: {
-      header: { format: pair.tooltipHeaderFormat ?? tooltipHeaderYear },
+      ...tooltipCard(pair.tooltipHeaderFormat ?? tooltipHeaderYear),
       item: { format: formatValue },
     },
     // Explicit color, not LayerChart's default `color-mix(...currentColor...)`
@@ -81,7 +89,7 @@
     // black un-themed default instead of a faint 10%-opacity line.
     // Gridlines on exactly the y-axis ticks (the chart-level Grid otherwise
     // picks its own, fewer ticks and skips some labelled values).
-    grid: { stroke: "rgba(0, 0, 0, 0.1)", yTicks: pair.yTicks ?? yTicks },
+    grid: { stroke: gridStroke, yTicks: pair.yTicks ?? yTicks },
   }}
 >
   {#snippet marks({ context })}
@@ -103,26 +111,7 @@
 </LineChart>
 {/snippet}
 
-{#if pair.legendItems}
-  <!-- Manual legend for charts whose real series list would make a useless
-       legend (e.g. figure 2's eight identical gray region lines): the figure
-       supplies a few {label, color} entries that summarize the groupings.
-       Rendered below the plot like the built-in bottom-left legend, with the
-       same text size and swatch scale; pl-3 matches chartPadding's 12px
-       left edge so the swatches align with the plot's left edge. -->
-  <div class="flex min-w-0 flex-1 flex-col">
-    <div class="min-h-0 flex-1">
-      {@render chart()}
-    </div>
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 pl-3 text-xs font-light">
-      {#each pair.legendItems as item (item.label)}
-        <div class="flex items-center gap-1.5">
-          <span class="size-2.5 shrink-0 rounded-full" style:background-color={item.color}></span>
-          <span>{item.label}</span>
-        </div>
-      {/each}
-    </div>
-  </div>
-{:else}
-  {@render chart()}
-{/if}
+<!-- The legend (`pair.legendItems`) is drawn by ChartDisplay, in the figure
+     header under the subtitle (from main, 2026-12-21), so the PNG export
+     can draw it too. -->
+{@render chart()}

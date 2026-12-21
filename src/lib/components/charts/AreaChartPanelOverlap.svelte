@@ -2,10 +2,11 @@
   import { AnnotationPoint, AnnotationRange, Area, AreaChart } from "layerchart";
   import { curveMonotoneX } from "d3-shape";
   import ConnectorRule from "./ConnectorRule.svelte";
-  import { xAxisProps, yAxisFor, yTicks, chartPadding, plotXPadding, resolveAnnotations, endLabelAnnotation, areaFillOpacity, desktopTooltips, halfCenturyTicksOnMobile, defaultYearTicks, yearTickFormat, tooltipHeaderYear } from "$lib/chart-theme";
+  import { xAxisProps, yAxisFor, yTicks, chartPadding, plotXPadding, resolveAnnotations, endLabelAnnotation, areaFillOpacity, halfCenturyTicksOnMobile, defaultYearTicks, yearTickFormat, tooltipHeaderYear, tooltipCard, gridStroke, DESKTOP_MIN } from "$lib/chart-theme";
   import { formatNumber } from "$lib/format";
+  import { TapTooltip } from "$lib/tapTooltip.svelte.js";
 
-  let { pair, active = false } = $props();
+  let { pair, active = false, playId = 0 } = $props();
   let innerWidth = $state(1024);
 
   // Scrolly draw-in, same convention as the IEA report's LineChartPanel:
@@ -25,6 +26,17 @@
     return () => {
       played = true;
     };
+  });
+  // An autoplay REPLAY (playId bumped by ScrollySection, from main
+  // 2026-12-21) arms the wipe again. Declared after the effect above, so on
+  // the replay tick it runs last and its `false` wins over the cleanup's
+  // `true`. The chart stays mounted: a re-mounted chart has nothing drawn
+  // until LayerChart has measured it, and the wipe would already be over.
+  let lastPlayId = playId;
+  $effect(() => {
+    if (playId === lastPlayId) return;
+    lastPlayId = playId;
+    played = false;
   });
   const wipeClass = $derived(
     played
@@ -48,7 +60,7 @@
   // extra end-of-series year beside a regular tick) pass a sparser
   // `xTicksMobile` set; otherwise the shared half-century fallback applies.
   const xTicks = $derived(
-    innerWidth < 1024 && pair.xTicksMobile
+    innerWidth < DESKTOP_MIN && pair.xTicksMobile
       ? pair.xTicksMobile
       : (halfCenturyTicksOnMobile(pair.xTicks, innerWidth) ??
         defaultYearTicks(pair.data, pair.xKey, innerWidth))
@@ -80,6 +92,12 @@
   const namesOnRight = $derived(endLabelAnnotations.length > 0);
   const xPadding = $derived(plotXPadding(innerWidth, namesOnRight));
   const padding = $derived(chartPadding(pair.padding));
+
+  // Tooltip pins on click/tap, so it works on phones too
+  // (lib/tapTooltip.svelte.js; replaces the desktop-only tooltips of
+  // docs/tooltip-mobile-freeze-bug.md).
+  let context = $state();
+  const tip = new TapTooltip(() => context);
 </script>
 
 <svelte:window bind:innerWidth />
@@ -92,19 +110,20 @@
   legend={false}
   rule={false}
   {xPadding}
-  tooltipContext={desktopTooltips(innerWidth)}
+  bind:context
+  tooltipContext={tip.props}
   {padding}
   props={{
     xAxis: { ...xAxisProps, ticks: xTicks, format: pair.xTickFormat ?? yearTickFormat(xTicks) },
     yAxis: { ...yAxisFor(namesOnRight), ticks: pair.yTicks ?? yTicks, format: formatValue },
     // Gridlines on exactly the y-axis ticks: LayerChart's chart-level Grid
     // otherwise picks its own (fewer) ticks and skips some labelled values.
-    grid: { yTicks: pair.yTicks ?? yTicks },
+    grid: { stroke: gridStroke, yTicks: pair.yTicks ?? yTicks },
     // Header is the year alone — the data is annual, so LayerChart's default
     // "1 January 2035" is precision the figures never had. A figure can still
     // override it with pair.tooltipHeaderFormat.
     tooltip: {
-      header: { format: pair.tooltipHeaderFormat ?? tooltipHeaderYear },
+      ...tooltipCard(pair.tooltipHeaderFormat ?? tooltipHeaderYear),
       item: { format: formatValue },
     },
   }}
@@ -139,27 +158,9 @@
 </AreaChart>
 {/snippet}
 
-{#if pair.legendItems}
-  <!-- Manual legend below the plot, same markup as LineChartPanel's: figures
-       that name their series here instead of via endLabel supply {label,
-       color} entries. pl-3 matches chartPadding's 12px left edge so the
-       swatches align with the plot's left edge. -->
-  <div class="flex min-w-0 flex-1 flex-col">
-    <div class="min-h-0 flex-1">
-      {@render chart()}
-    </div>
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 pl-3 text-xs font-light">
-      {#each pair.legendItems as item (item.label)}
-        <div class="flex items-center gap-1.5">
-          <span class="size-2.5 shrink-0 rounded-full" style:background-color={item.color}></span>
-          <span>{item.label}</span>
-        </div>
-      {/each}
-    </div>
-  </div>
-{:else}
-  {@render chart()}
-{/if}
+<!-- The legend (`pair.legendItems`) is drawn by ChartDisplay, in the figure
+     header under the subtitle (from main, 2026-12-21). -->
+{@render chart()}
 
 <style>
   /* Left-to-right wipe for scrolly reveal steps: the clip inset animates from

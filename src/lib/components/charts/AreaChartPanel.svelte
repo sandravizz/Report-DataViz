@@ -1,8 +1,9 @@
 <script>
   import { AnnotationPoint, AnnotationRange, AreaChart } from "layerchart";
   import ConnectorRule from "./ConnectorRule.svelte";
-  import { xAxisProps, yAxisFor, yTicks, chartPadding, plotXPadding, resolveAnnotations, endLabelAnnotation, areaFillOpacity, desktopTooltips, halfCenturyTicksOnMobile, defaultYearTicks, solidWash, yearTickFormat, tooltipHeaderYear } from "$lib/chart-theme";
+  import { xAxisProps, yAxisFor, yTicks, chartPadding, plotXPadding, resolveAnnotations, endLabelAnnotation, areaFillOpacity, halfCenturyTicksOnMobile, defaultYearTicks, solidWash, yearTickFormat, tooltipHeaderYear, tooltipCard, gridStroke } from "$lib/chart-theme";
   import { formatNumber } from "$lib/format";
+  import { TapTooltip } from "$lib/tapTooltip.svelte.js";
 
   let { pair } = $props();
   let innerWidth = $state(1024);
@@ -29,6 +30,12 @@
   const namesOnRight = $derived(endLabelAnnotations.length > 0);
   const xPadding = $derived(plotXPadding(innerWidth, namesOnRight));
   const padding = chartPadding();
+
+  // Tooltip pins on click/tap, so it works on phones too
+  // (lib/tapTooltip.svelte.js; replaces the desktop-only tooltips of
+  // docs/tooltip-mobile-freeze-bug.md).
+  let context = $state();
+  const tip = new TapTooltip(() => context);
 </script>
 
 <svelte:window bind:innerWidth />
@@ -40,7 +47,8 @@
   legend={false}
   rule={false}
   {xPadding}
-  tooltipContext={desktopTooltips(innerWidth)}
+  bind:context
+  tooltipContext={tip.props}
   {padding}
   props={{
     // A wash under a 2.5px top line, not a saturated block — the shared
@@ -55,12 +63,12 @@
     yAxis: { ...yAxisFor(namesOnRight), ticks: pair.yTicks ?? yTicks, format: formatValue },
     // Gridlines on exactly the y-axis ticks: LayerChart's chart-level Grid
     // otherwise picks its own (fewer) ticks and skips some labelled values.
-    grid: { yTicks: pair.yTicks ?? yTicks },
+    grid: { stroke: gridStroke, yTicks: pair.yTicks ?? yTicks },
     // Header is the year alone — the data is annual, so LayerChart's default
     // "1 January 2035" is precision the figures never had. A figure can still
     // override it with pair.tooltipHeaderFormat.
     tooltip: {
-      header: { format: pair.tooltipHeaderFormat ?? tooltipHeaderYear },
+      ...tooltipCard(pair.tooltipHeaderFormat ?? tooltipHeaderYear),
       item: { format: formatValue },
     },
   }}

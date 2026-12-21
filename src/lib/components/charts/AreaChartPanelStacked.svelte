@@ -1,8 +1,9 @@
 <script>
   import { AnnotationPoint, AnnotationRange, AreaChart, Labels } from "layerchart";
   import ConnectorRule from "./ConnectorRule.svelte";
-  import { xAxisProps, yAxisFor, yTicks, percentTicks, desktopTooltips, chartPadding, plotXPadding, resolveAnnotations, areaFillOpacity, defaultYearTicks, yearTickFormat, tooltipHeaderYear } from "$lib/chart-theme";
+  import { xAxisProps, yAxisFor, yTicks, percentTicks, chartPadding, plotXPadding, resolveAnnotations, areaFillOpacity, defaultYearTicks, yearTickFormat, tooltipHeaderYear, tooltipCard, gridStroke, DESKTOP_MIN } from "$lib/chart-theme";
   import { formatNumber } from "$lib/format";
+  import { TapTooltip } from "$lib/tapTooltip.svelte.js";
   import { lineCallout } from "$lib/data/annotation-presets.js";
   import { ink } from "$lib/colors";
 
@@ -22,7 +23,7 @@
   // padding would break x alignment with a sibling chart) — they get the
   // legend on every viewport instead.
   const directLabelsActive = $derived(
-    pair.series.length > 1 && innerWidth >= 1024 && pair.directLabels !== false
+    pair.series.length > 1 && innerWidth >= DESKTOP_MIN && pair.directLabels !== false
   );
 
   const directLabelAnnotations = $derived.by(() => {
@@ -72,6 +73,12 @@
   // while they show; otherwise it sits at the right (plotXPadding).
   const xPadding = $derived(plotXPadding(innerWidth, directLabelsActive));
   const padding = chartPadding();
+
+  // Tooltip pins on click/tap, so it works on phones too
+  // (lib/tapTooltip.svelte.js; replaces the desktop-only tooltips of
+  // docs/tooltip-mobile-freeze-bug.md).
+  let context = $state();
+  const tip = new TapTooltip(() => context);
 </script>
 
 <svelte:window bind:innerWidth />
@@ -91,7 +98,8 @@
       legend={false}
       rule={false}
       {xPadding}
-      tooltipContext={desktopTooltips(innerWidth)}
+      bind:context
+      tooltipContext={tip.props}
       {padding}
       props={{
         area: {
@@ -106,11 +114,11 @@
         },
         // Gridlines on exactly the y-axis ticks: LayerChart's chart-level Grid
         // otherwise picks its own (fewer) ticks and skips some labelled values.
-        grid: { yTicks: pair.yTicks ?? (pair.percent ? percentTicks : yTicks) },
+        grid: { stroke: gridStroke, yTicks: pair.yTicks ?? (pair.percent ? percentTicks : yTicks) },
         // Header is the year alone — the data is annual, so LayerChart's
         // default "1 January 2035" is precision the figures never had.
         tooltip: {
-          header: { format: pair.tooltipHeaderFormat ?? tooltipHeaderYear },
+          ...tooltipCard(pair.tooltipHeaderFormat ?? tooltipHeaderYear),
           ...(pair.percent
             ? { item: { format: "percentRound" }, hideTotal: true }
             : { item: { format: formatValue } }),
@@ -146,7 +154,7 @@
   </div>
   <!-- Mobile legend fallback, identical to the stacked bar panel's. -->
   {#if pair.series.length > 1 && !directLabelsActive}
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 pl-3 text-xs font-light">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 pl-3 text-xs lg:text-sm font-normal">
       {#each pair.series as item (item.key)}
         <div class="flex items-center gap-1.5">
           <span class="size-2.5 shrink-0 rounded-full" style:background-color={item.color}></span>

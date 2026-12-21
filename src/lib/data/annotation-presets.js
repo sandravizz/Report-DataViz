@@ -5,8 +5,12 @@
 
 import { ink, neutral } from "$lib/colors.js";
 
-const annotationLabel = { fill: ink, class: "text-xs font-light" };
-const mutedLabel = { fill: neutral.label, class: "text-xs font-light" };
+// 12px on phones, 14px from lg, normal weight (from main, 2026-12-21:
+// annotations were too small and too pale). The muted label ("Projection →")
+// wears the same style: in the grey it read smaller and older than the
+// callouts.
+const annotationLabel = { fill: ink, class: "text-xs lg:text-sm font-normal" };
+const mutedLabel = annotationLabel;
 // Explicit color (not `currentColor`/a CSS variable) — the hatch lines are
 // drawn via an SVG presentation attribute, and the figure download's PNG
 // export re-serializes the chart's SVG outside the page's stylesheet, where

@@ -17,7 +17,7 @@ const connectorRule = { x: highlightX[0] };
 const highlightLabel = {
   label: {
     fill: ink,
-    class: "text-xs font-light",
+    class: "text-xs lg:text-sm font-normal",
     textAnchor: "end",
     verticalAnchor: "end",
     dx: -6,

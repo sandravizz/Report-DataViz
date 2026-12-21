@@ -1,6 +1,16 @@
 import { defaultChartPadding } from "layerchart";
 import { ink } from "./colors.js";
 
+// The chart ground: base-200, the one ground the whole report sits on (text
+// and pinned figures alike, 2026-09-29). Label halos and line casings are
+// painted in it. A literal, not var(--color-base-200): the PNG export
+// re-serializes the SVG outside the stylesheet, where a CSS variable has
+// nothing to resolve against.
+export const chartSurface = "#f5f7f7";
+
+// Gridlines: the ink at 10%, explicit for the same reason (the PNG export).
+export const gridStroke = "rgba(0, 0, 0, 0.1)";
+
 // The one width that separates the tablet layout from the desktop one, and the
 // single knob for every viewport-conditional value in this file.
 //
@@ -14,9 +24,13 @@ import { ink } from "./colors.js";
 //
 // Every panel feeds this the WINDOW width (`<svelte:window bind:innerWidth />`),
 // not the plot width, so it compares like with like against the CSS breakpoint.
-const DESKTOP_MIN = 1400;
+export const DESKTOP_MIN = 1400;
 
-const tickLabelProps = { fill: ink, class: "text-xs font-light" };
+// 12px on phones and tablets, 14px from lg up, normal weight (ported from
+// main, 2026-12-21): 14px is the chart-text size the ONS and EU dataviz
+// guides ask for, 12px their floor, kept where width is scarce. Light (300)
+// read too thin at that size.
+export const tickLabelProps = { fill: ink, class: "text-xs lg:text-sm font-normal" };
 
 // Every line-over-area chart draws its wash at the same strength: the line
 // does the reading, the fill only signals amount. All area components read
@@ -66,8 +80,12 @@ export function yAxisFor(namesOnRight) {
 }
 
 // Room at the end of the range for the y labels: "100%" at text-xs (~27px)
-// plus a gap before the data.
-const Y_LABEL_ROOM = 36;
+// plus a gap before the data; at the desktop's text-sm (~32px) it needs more,
+// and the gap itself widened too (main, 2026-12-21: the data started too
+// close to the labels).
+function yLabelRoom(innerWidth) {
+  return innerWidth < DESKTOP_MIN ? 40 : 52;
+}
 // Space end labels / direct labels need to the right of the last data
 // point. Mobile gets less — width is scarce there, and the labels wrap
 // (endLabelMobileWrap) instead of running wide.
@@ -83,7 +101,7 @@ export function endLabelSpace(innerWidth) {
 // left, the y labels' room on the right. Left-hand y axis (names on the
 // right): the y labels' room on the left, the names' space on the right.
 export function plotXPadding(innerWidth, namesOnRight = false) {
-  return namesOnRight ? [Y_LABEL_ROOM, endLabelSpace(innerWidth)] : [6, Y_LABEL_ROOM];
+  return namesOnRight ? [yLabelRoom(innerWidth), endLabelSpace(innerWidth)] : [6, yLabelRoom(innerWidth)];
 }
 
 // Chart padding once the y labels live inside the range: no gutter, just
@@ -102,8 +120,8 @@ export function chartPadding(extra = {}) {
 export function barChartPadding(innerWidth, namesOnRight, directLabelsActive) {
   return chartPadding(
     namesOnRight
-      ? { left: Y_LABEL_ROOM, right: directLabelsActive ? endLabelSpace(innerWidth) : 0 }
-      : { right: Y_LABEL_ROOM }
+      ? { left: yLabelRoom(innerWidth), right: directLabelsActive ? endLabelSpace(innerWidth) : 0 }
+      : { right: yLabelRoom(innerWidth) }
   );
 }
 export function barYAxisProps(namesOnRight, padding) {
@@ -198,43 +216,61 @@ export function excludeZeroTick(scale, count) {
   return candidates.filter((tick) => tick !== 0);
 }
 
-// Tooltips are desktop-only: on touch the tooltip interaction is buggy
-// (tap-triggered tooltips misbehave — see docs/tooltip-mobile-freeze-bug.md),
-// so every chart passes this as its `tooltipContext` instead of a hardcoded
-// boolean. Gated on DESKTOP_MIN so it tracks the layout's lg: breakpoint, like
-// the helpers below.
+// TOOLTIP CARD (from main, 2026-12-21): one type size, weight and spacing
+// for every chart's tooltip. Desktop keeps LayerChart's defaults; below lg
+// the full-size card covers most of the marks it describes, so it tightens
+// there: smaller type, less padding and row gap. Spread into a chart's
+// `props.tooltip`; `headerFormat` is the panel's header format.
 //
-// CAVEAT, and the reason this is worth revisiting: the stated reason is TOUCH,
-// but the test is WIDTH. Those used to agree closely enough at 1024; at 1400
-// they don't. A 1280px-wide desktop window with a real mouse now gets no
-// tooltips, and an iPad in landscape at 1366 correctly gets none but only by
-// luck. The precise test is the pointer itself —
-// `matchMedia("(any-hover: hover) and (pointer: fine)")`, the same gate
-// CursorDot.svelte already uses — which would restore tooltips to narrow
-// desktop windows and keep them off every touch device regardless of width.
-// Not changed here because it alters behaviour on real desktops and wants an
-// eye-check first.
-export function desktopTooltips(innerWidth) {
-  return innerWidth >= DESKTOP_MIN;
+// Tooltips now work at EVERY width: they pin on click or tap
+// (lib/tapTooltip.svelte.js), which replaced the desktop-only gate of
+// docs/tooltip-mobile-freeze-bug.md.
+//
+// NEVER OUTSIDE THE WINDOW: LayerChart's `contained` is "window", not its
+// default "container", which could push a wide card off the right edge of a
+// phone. Below lg the card is also capped at 70vw, its type 12px.
+export function tooltipCard(headerFormat) {
+  return {
+    root: {
+      contained: "window",
+      class: "max-lg:max-w-[70vw] max-lg:px-1.5 max-lg:py-1 max-lg:text-xs max-lg:leading-4",
+    },
+    list: { class: "max-lg:gap-x-2 max-lg:gap-y-0.5" },
+    header: { class: "max-lg:mb-0.5 max-lg:pb-0.5", format: headerFormat },
+  };
 }
 
 // Point annotations may carry a `mobile` override (placement, offsets, label
 // props) for narrow viewports where the desktop placement would run past the
 // plot edge; SVG text does not clip-or-wrap on its own, so reposition instead.
 export function resolveAnnotations(annotations, innerWidth) {
-  return annotations.map(({ mobile, ...annotation }) =>
-    innerWidth < DESKTOP_MIN && mobile
-      ? {
-          ...annotation,
-          ...mobile,
-          props: {
-            ...annotation.props,
-            ...mobile.props,
-            label: { ...annotation.props?.label, ...mobile.props?.label },
-          },
-        }
-      : annotation
-  );
+  // The halo is applied here (from main), not baked into the presets in
+  // annotation-presets.js: those are built once at module scope, with no
+  // viewport to read. Merged UNDER the annotation's own label props, so a
+  // figure can still override or drop it. `mobile: false` drops an
+  // annotation below lg altogether.
+  const halo = endLabelHalo(innerWidth);
+  const small = innerWidth < DESKTOP_MIN;
+  return annotations
+    .filter(({ mobile }) => !(small && mobile === false))
+    .map(({ mobile, ...annotation }) => {
+      const resolved =
+        small && mobile
+          ? {
+              ...annotation,
+              ...mobile,
+              props: {
+                ...annotation.props,
+                ...mobile.props,
+                label: { ...annotation.props?.label, ...mobile.props?.label },
+              },
+            }
+          : annotation;
+      return {
+        ...resolved,
+        props: { ...resolved.props, label: { ...halo, ...resolved.props?.label } },
+      };
+    });
 }
 
 // Mobile override for end-of-line label annotations: the reserved
@@ -253,8 +289,8 @@ const endLabelMobileWrap = {
 // globally on .lc-text-svg), so this reads as a tight halo, not an outline.
 // Mobile's smaller text and tighter layouts read the desktop width as a
 // bloated blob rather than a halo, so it's scaled down there.
-function endLabelHalo(innerWidth) {
-  return { stroke: "var(--color-base-200)", strokeWidth: innerWidth < DESKTOP_MIN ? 3 : 8 };
+export function endLabelHalo(innerWidth) {
+  return { stroke: chartSurface, strokeWidth: innerWidth < DESKTOP_MIN ? 3 : 8 };
 }
 
 // The end-of-line label annotation itself, shared by every panel that names
@@ -277,7 +313,7 @@ export function endLabelAnnotation(s, pair, innerWidth) {
       label: {
         ...endLabelHalo(innerWidth),
         fill: s.endLabelColor ?? s.color,
-        class: "text-xs font-light",
+        class: "text-xs lg:text-sm font-normal",
       },
     },
     mobile: endLabelMobileWrap,
