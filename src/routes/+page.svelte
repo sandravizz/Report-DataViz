@@ -158,7 +158,9 @@
 
   // Each chapter divider shows its own crop of the cover photo, in turn
   // (CSS object-position): the stand-in for paris-demo's street-map zooms.
-  const chapterCrops = ["50% 15%", "50% 55%", "50% 90%"];
+  // Chapter 3 at 35%, not 90% (Sandra, 2026-12-22): the bottom of the photo
+  // showed the shadow on a woman's shorts that reads as a stain.
+  const chapterCrops = ["50% 15%", "50% 55%", "50% 35%"];
 </script>
 
 <!-- A text block's big number, lede and body, shared by a sub-chapter and its

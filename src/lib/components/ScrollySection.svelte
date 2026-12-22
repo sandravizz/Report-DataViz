@@ -301,6 +301,7 @@
       stepPosition={autoplay ? activeIndex : stepPosition}
       {holdSteps}
       textIndex={autoplay && (playState === "idle" || resetting) ? -1 : activeIndex}
+      {settled}
     />
   </div>
 </div>

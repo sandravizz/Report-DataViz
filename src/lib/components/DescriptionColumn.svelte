@@ -3,7 +3,9 @@
 
   // `textIndex`: an autoplay figure's last step whose text may show (−1
   // before the play starts, so no text stands beside an empty chart).
-  let { pairs, activeIndex, stepPosition, holdSteps = 0, textIndex = activeIndex } = $props();
+  // `settled`: the autoplay was cut to its end off screen; all its text is
+  // there at once, with no delay or fade left to run (2026-12-22).
+  let { pairs, activeIndex, stepPosition, holdSteps = 0, textIndex = activeIndex, settled = false } = $props();
 
   // Build-up text waits for the chart: it fades in only once its step's line
   // has drawn in and its end label landed (~1.8s), plus a short pause; the
@@ -48,9 +50,9 @@
       {#each pairs as pair, i (i)}
         <!-- Plain block <p>, HTML for the accent mark: see the note below. -->
         <p
-          class="font-sans text-base leading-[1.75] text-base-content/80 transition-opacity duration-500 ease-[ease]"
+          class="font-sans text-base leading-[1.75] text-base-content/80 ease-[ease] {settled ? '' : 'transition-opacity duration-500'}"
           style:opacity={i <= textIndex ? 1 : 0}
-          style:transition-delay={i <= textIndex ? `${textDelay(i)}ms` : "0ms"}
+          style:transition-delay={!settled && i <= textIndex ? `${textDelay(i)}ms` : "0ms"}
         >
           {@html pair.description}
         </p>
