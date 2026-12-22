@@ -145,14 +145,23 @@
     scrollY >= containerTop - 2 && scrollY <= containerTop + containerHeight - vh
   );
 
+  // `settled`: the play was cut to its end without being watched (scrolled
+  // away, or reduced motion). The charts then show their final state as
+  // already drawn, with no draw-in left to run (2026-12-22: the last line
+  // stayed invisible after an off-screen jump, because its draw-in only runs
+  // while the figure is in view, and drew in again on the way back).
+  let settled = $state(false);
   function play() {
+    settled = false;
     playState = "playing";
   }
   function finish() {
     elapsed = total;
+    settled = true;
     playState = "ended";
   }
   function replay() {
+    settled = false;
     elapsed = 0;
     playId += 1;
     resetting = true;
@@ -205,9 +214,15 @@
     containerHeight > 0 &&
       (scrollY >= containerTop + containerHeight || scrollY + vh <= containerTop)
   );
+  // Also when it never started: a reader who scrolls on past it fast enough
+  // that it never pinned long enough to start finds it finished when they
+  // come back up, not waiting at the beginning (Sandra, 2026-12-22). Only
+  // PAST it (below), never above it: above, the reader hasn't reached it.
+  let scrolledPast = $derived(containerHeight > 0 && scrollY >= containerTop + containerHeight);
   $effect(() => {
-    if (playState !== "playing" && playState !== "paused") return;
-    if (offScreen) finish();
+    if (!autoplay) return;
+    if ((playState === "playing" || playState === "paused") && offScreen) finish();
+    else if (playState === "idle" && scrolledPast) finish();
   });
 
   let playIndex = $derived(
@@ -277,6 +292,7 @@
       inView={inView && !resetting && (!autoplay || playState !== "idle")}
       {player}
       {playId}
+      {settled}
       progressOverride={playProgress}
     />
     <DescriptionColumn

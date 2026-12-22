@@ -15,6 +15,7 @@
     player = null,
     playId = 0,
     progressOverride = null,
+    settled = false,
   } = $props();
 
   // A figure's own scroll progress, 0 → 1, for scroll-driven panels
@@ -246,7 +247,7 @@
              (docs/scrolly-line-draw-in.md). -->
         <!-- playId: a replay re-arms the chart's one-shot draw-in. -->
         <!-- Autoplay: no tooltip until the play has ended (all lines drawn). -->
-        <ChartPanel {pair} active={i === activeIndex && inView} {playId} tooltips={!player || player.state === "ended"} />
+        <ChartPanel {pair} active={i === activeIndex && inView} {playId} tooltips={!player || player.state === "ended"} {settled} />
       </div>
 
       <FigureFooter {pair} figureEl={figureRefs[i]} number={pair.number} progress={stepProgress} />

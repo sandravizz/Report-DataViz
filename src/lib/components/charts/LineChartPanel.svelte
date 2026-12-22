@@ -11,7 +11,9 @@
   // tooltipContext={false}). An autoplay figure passes false until its play
   // has ended, so the tooltip only works once all lines are drawn (Sandra,
   // 2026-12-22).
-  let { pair, active = false, playId = 0, tooltips = true } = $props();
+  // `settled`: an autoplay figure cut to its end off screen — show the lines
+  // and callouts as already drawn (ScrollySection's `settled`).
+  let { pair, active = false, playId = 0, tooltips = true, settled = false } = $props();
   let innerWidth = $state(1024);
 
   // Scrolly draw-in for series flagged `drawIn` — full mechanism in
@@ -39,14 +41,14 @@
     played = false;
   });
   const revealClass = $derived(
-    played
+    played || settled
       ? "lc-draw-reveal lc-draw-reveal-done"
       : active
         ? "lc-draw-reveal lc-draw-reveal-active"
         : "lc-draw-reveal"
   );
   const drawClass = $derived(
-    played
+    played || settled
       ? "lc-line-draw lc-line-draw-done"
       : active
         ? "lc-line-draw lc-line-draw-active"
@@ -59,7 +61,7 @@
   // A step's callout (e.g. Figure 13c's "overtakes" marker) waits a further
   // ~1s after the lines and end labels land — see lc-annotation-reveal below.
   const annotationRevealClass = $derived(
-    played
+    played || settled
       ? "lc-annotation-reveal lc-annotation-reveal-done"
       : active
         ? "lc-annotation-reveal lc-annotation-reveal-active"
