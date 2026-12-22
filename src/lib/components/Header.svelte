@@ -61,7 +61,12 @@
     const rows = titled.length
       ? titled.map((sub) => ({ id: sub.id, title: sub.title }))
       : subs.flatMap((sub) =>
-          (sub.allCharts ?? sub.charts ?? []).map((chart, k) => ({ id: `${sub.id}-chart-${k}`, title: chart.title }))
+          (sub.allCharts ?? sub.charts ?? [])
+            .map((chart, k, list) => ({ chart, k, list }))
+            // The steps of an AUTOPLAY figure are one figure: only its first
+            // step gets a row (Sandra, 2026-12-22; it was listed three times).
+            .filter(({ chart, k, list }) => !(chart.autoplay && list[k - 1]?.autoplay))
+            .map(({ chart, k }) => ({ id: `${sub.id}-chart-${k}`, title: chart.title }))
         );
     return rows.map((row, k) => ({ ...row, num: k + 1 }));
   }
