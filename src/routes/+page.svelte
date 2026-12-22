@@ -43,7 +43,7 @@
   const sections = assignIds([
     {
       id: "ensuring-equality",
-      title: "Equality for All",
+      title: "A New Vision for Global Progress",
       subchapters: [
         {
           body: [
@@ -276,34 +276,30 @@
   <div id="charts"></div>
 
   <!-- HIGHLIGHTS: between the cover and the first chapter, so two dark
-       screens never meet. QUIET on purpose: a plain list, no heading and no
-       bullets (2026-12-22). Each item is a lead-in heading on its own line,
-       at least the figure titles' size (18px, 20px from lg), wearing the
-       accent underline (`.key-mark` in tailwind.css, the same rule as a
-       marked phrase in the text), then its sentence at body size. DESKTOP: from lg the section takes the page
-       width, the highlights running as three columns, each under a
-       hairline. TIGHT (Sandra, 2026-12-16): no full-screen height any more,
-       as tall as its text with little air above and below (py-8, 10 from
-       md, 12 from lg; was py-12 / lg:py-20 inside a full screen). -->
-  <!-- NO HEADING (Sandra, 2026-12-22): the three points stand on their own
-       under the cover; the section keeps "Highlights" as its accessible name.
-       The list's top margin went with the heading. -->
+       screens never meet. SET LIKE THE BODY TEXT (Sandra, 2026-12-22): the
+       chapter text's column (40rem) at every size, each point a paragraph in
+       the body's size, leading and ink (18px / 1.6, 20px / 1.8 from md), 24px
+       apart. Each opens on its bold lead-in heading, on its own line at the
+       same size, wearing the accent underline (`.key-mark` in tailwind.css).
+       No section heading, no bullets, and no desktop columns or hairlines
+       any more. The section keeps "Highlights" as its accessible name.
+       AIR as the chapter text block (2026-12-22): 56px above and below,
+       112px from lg, the padding the first chapter's paragraph opens with
+       (was py-8 / 10 / 12). -->
   <section aria-label="Highlights" class="bg-base-200 font-sans text-base-content">
-    <div class="mx-auto w-[88vw] max-w-[40rem] py-8 md:py-10 lg:max-w-[80rem] lg:py-12">
-      <ul
-        class="list-none space-y-4 text-[1.0625rem] leading-[1.6] text-base-content/80 md:space-y-5 md:text-lg md:leading-[1.7] lg:grid lg:grid-cols-3 lg:gap-x-10 lg:space-y-0 lg:text-base lg:leading-[1.65]"
-      >
+    <div class="mx-auto w-[88vw] max-w-[40rem] py-14 lg:py-28">
+      <ul class="list-none space-y-6 text-lg leading-[1.6] text-base-content/80 md:text-xl md:leading-[1.8]">
         {#each highlights as h (h.title)}
           {@const live = openIds.has(h.href.slice(1))}
-          <li class="lg:block lg:border-t lg:border-base-content/15 lg:pt-5 lg:pl-0">
+          <li>
             {#if live}
-              <a href={h.href} class="mb-1 block text-lg leading-snug font-semibold text-base-content lg:mb-2 lg:text-xl"
+              <a href={h.href} class="block font-semibold text-base-content"
                 ><span class="lg:hidden"><span class="key-mark">{h.title}</span></span><span class="hidden lg:inline"
                   ><span class="key-mark">{h.deskTitle}</span></span
                 ></a
               >
             {:else}
-              <strong class="mb-1 block text-lg leading-snug font-semibold text-base-content lg:mb-2 lg:text-xl"
+              <strong class="block font-semibold text-base-content"
                 ><span class="lg:hidden"><span class="key-mark">{h.title}</span></span><span class="hidden lg:inline"
                   ><span class="key-mark">{h.deskTitle}</span></span
                 ></strong
@@ -327,12 +323,17 @@
            full screen like the cover: under half a screen, so it marks the
            turn of a chapter without stopping the read. The title is
            centred in the band at every size (2026-12-21: on phones it sat at
-           the bottom, too low). Taller since 2026-12-22 (Sandra): 55% of
-           the phone screen, 58% from lg (was 44 / 46). Leading 1.12, not 1.04 (2026-12-22): at 1.04
-           the two lines of a bold title touched. -->
+           the bottom, too low). 36% of the phone screen, 38% from lg, py-12
+           (2026-12-22, Sandra: smaller; it was 44 / 46 with py-16, and a
+           taller 55 / 58 tried the same day looked like a second cover). Leading 1.12, not 1.04 (2026-12-22): at 1.04
+           the two lines of a bold title touched. Measure 24ch, not 14ch
+           (2026-12-22): Chapter 1's longer title should take two lines, not
+           four; text-balance evens them. Smaller since 2026-12-22 (Sandra:
+           at 30 / 52 / 72px they competed with the cover): 26px on phones,
+           40px from sm, 52px from lg. -->
       <div
         data-chapter-opener
-        class="relative flex min-h-[55svh] items-center overflow-hidden bg-night px-[6vw] py-16 text-white lg:min-h-[58vh]"
+        class="relative flex min-h-[36svh] items-center overflow-hidden bg-night px-[6vw] py-12 text-white lg:min-h-[38vh]"
       >
         <img
           src="/cover.jpg"
@@ -344,7 +345,7 @@
         />
         <div class="absolute inset-0 bg-linear-to-r from-black/75 via-black/55 to-black/35"></div>
         <h2
-          class="relative font-serif text-[1.875rem] leading-[1.12] font-bold tracking-[-0.01em] text-balance sm:max-w-[14ch] sm:text-[3.25rem] lg:text-[4.5rem]"
+          class="relative font-serif text-[1.625rem] leading-[1.12] font-bold tracking-[-0.01em] text-balance sm:max-w-[24ch] sm:text-[2.5rem] lg:text-[3.25rem]"
         >
           {section.title}
         </h2>

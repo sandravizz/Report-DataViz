@@ -76,8 +76,14 @@
        ends. The photo's bright tunnel wall runs right across the band where the
        title sits, while the foreground figures at the bottom are already dark —
        so the gradient goes 50% under the header, 55% behind the title block,
-       and 65% at the foot to settle the meta lines. -->
-  <div class="absolute inset-0 bg-linear-to-b from-black/50 via-black/55 to-black/65"></div>
+       and 65% at the foot to settle the meta lines.
+       DEEPER AT THE FOOT (Sandra, 2026-12-22, option C of the cover
+       comparison): 55% holds to 45% of the height, then the gradient runs to
+       85% at the bottom, so the legs and a shadow on light shorts in the
+       middle of the frame sink into the dark instead of drawing the eye. A
+       global contrast/brightness filter was tried first and only flattened
+       the whole photo. -->
+  <div class="absolute inset-0 bg-linear-to-b from-black/50 via-black/55 via-45% to-black/85"></div>
 
   <!-- The publisher's row (Sandra, 2026-12-17: logo LEFT, as main's header
        had it): the logo linking to the source report on the left, the social
@@ -104,7 +110,8 @@
           aria-label={social.label}
           class="text-accent/80 hover:text-accent"
         >
-          <svg class="size-3.5 sm:size-4" viewBox={social.viewBox} fill="currentColor">
+          <!-- 16px, 18px from sm (2026-12-22, a touch larger; was 14 / 16). -->
+          <svg class="size-4 sm:size-[1.125rem]" viewBox={social.viewBox} fill="currentColor">
             <path d={social.path} />
           </svg>
         </a>
