@@ -412,6 +412,11 @@
   <!-- Text on BOTH sides now (pitch left, colophon right), so the scrim is
        darkest at both edges rather than only on the right. -->
   <div class="absolute inset-0 bg-linear-to-r from-black/75 via-black/50 to-black/75"></div>
+  <!-- THE COVER'S FOOT, here too (Sandra, 2026-12-22): a second, vertical
+       layer that stays clear down to 45% of the height and then deepens
+       towards the bottom, as the cover's gradient does, so the lower figures
+       (and the shadow on a woman's shorts) sink into the dark. -->
+  <div class="absolute inset-0 bg-linear-to-b from-transparent via-transparent via-45% to-black/70"></div>
   <section
     data-report-end
     aria-label="End of report"
