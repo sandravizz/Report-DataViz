@@ -281,7 +281,8 @@
        down the page. PHONES (below md) get a compact tier: smaller type and
        gaps and a w-8 number column. Both tiers are still shown — content is
        never dropped on a phone.
-       Hover is the gliding highlight block (see `glide` above), not an
+       Hover is the gliding highlight block (see `glide` above), in the
+       accent green since 2026-12-22 (Sandra; it was ink at 6%), not an
        underline: chapter rows already carry a rule beneath, so an underline
        read as a second line. A sub-chapter row also goes to full ink.
        The "Index" heading sits pulled up close to the top bar (negative top
@@ -319,7 +320,7 @@
     >
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute -inset-x-3 top-0 -z-10 bg-base-content/6"
+      class="pointer-events-none absolute -inset-x-3 top-0 -z-10 bg-accent"
       style={glide.style}
     ></div>
 
