@@ -15,7 +15,7 @@ export default {
   title: "Large Gaps in Average Monthly Income Between Regions",
   subtitle: "Monthly Gross National Disposable Income, 2025 Euros PPP",
   description:
-    "Today, the richest region earns more than fifteen times what the poorest does. <mark class=\"accent-mark\">By 2100, the Platform brings every country to the same level</mark>, above where North America stands now, while keeping warming below 2°C.",
+    "Today, the richest region earns more than fifteen times what the poorest does. <mark class=\"accent-mark\">By 2100, the plan brings every country to the same level</mark>, above where North America stands now, while keeping warming below 2°C.",
   source:
     "Sources & series: gjp.wid.world (F1)",
   sourceUrl: "https://gjp.wid.world",

@@ -299,7 +299,7 @@
         href="#top"
         onclick={(e) => goTo(e, "top")}
         aria-label="Index, back to the cover"
-        class="decoration-accent decoration-2 underline-offset-4 hover:underline"
+        class="decoration-accent decoration-3 underline-offset-1 hover:underline"
       >
         Index
       </a>

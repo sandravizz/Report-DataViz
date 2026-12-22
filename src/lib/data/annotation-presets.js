@@ -34,10 +34,16 @@ const projectionPattern = { size: 8, lines: { rotate: -45, opacity: 0.3, color: 
 // Circled point callout. `filled` tints the ring with the series color for
 // strong emphasis; otherwise a thin ink outline. `labelProps` extends the
 // standard dark-ink label (textAnchor, dx, width, …).
-export function circleCallout({ color = ink, filled = false, labelProps = {}, ...annotation }) {
+//
+// Phones take a smaller ring (Sandra, 2026-12-22: it looked big there): 8px
+// filled / 7px outline instead of 12 / 10, through the `mobile` override that
+// chart-theme's resolveAnnotations applies below lg. A figure's own `mobile`
+// is merged on top, so its offsets still apply.
+export function circleCallout({ color = ink, filled = false, labelProps = {}, mobile, ...annotation }) {
   return {
     r: filled ? 12 : 10,
     ...annotation,
+    mobile: mobile === false ? false : { r: filled ? 8 : 7, ...mobile },
     props: {
       circle: filled ? { stroke: color, fill: color, fillOpacity: 0.2 } : { stroke: ink, fill: "none" },
       label: { ...annotationLabel, ...labelProps },
@@ -54,7 +60,11 @@ export function projectionRange({ x, label = "Projection →", ...annotation }) 
     pattern: projectionPattern,
     label,
     labelPlacement: "top-left",
-    labelYOffset: 0,
+    // -6: 8px of air between the label and the top of the plot with
+    // AnnotationRange's own dy of -2 (Sandra, 2026-12-22: it sat right on
+    // the chart). Negative lifts it: for a top placement LayerChart adds
+    // the offset to the band's top edge.
+    labelYOffset: -6,
     props: { label: { ...mutedLabel, textAnchor: "start", verticalAnchor: "end", dx: 0 } },
     ...annotation,
   };

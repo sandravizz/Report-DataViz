@@ -77,10 +77,21 @@ function endLabelSpace(innerWidth) {
 // every time-axis chart. LayerChart pads the scale's DOMAIN by these pixels
 // while the range stays full width, so the data and the x ticks move in and
 // the x axis line and the gridlines run on to the edges — under the y labels
-// and past the last tick. Left: the y labels' room. Right: the end labels'
-// space, or a 6px overhang without them.
-export function plotXPadding(innerWidth, hasEndLabels = false) {
-  return [yLabelRoom(innerWidth), hasEndLabels ? endLabelSpace(innerWidth) : 6];
+// and past the last tick. Left: the y labels' room. Right: a 6px overhang.
+//
+// END LABELS ARE NOT IN HERE (Sandra, 2026-12-22): their space used to be
+// the right xPadding, so the gridlines ran on under "Middle 40%" / "Bottom
+// 50%". It is now the chart's right `padding` (endLabelPadding below), which
+// shrinks the RANGE: gridlines and the x axis line stop 6px past the last
+// year, and the names stand in clear space.
+export function plotXPadding(innerWidth) {
+  return [yLabelRoom(innerWidth), 6];
+}
+
+// Right chart padding for a chart that names its lines at their ends; pass
+// to chartPadding({ right }). 0 without end labels.
+export function endLabelPadding(innerWidth, hasEndLabels) {
+  return hasEndLabels ? endLabelSpace(innerWidth) : 0;
 }
 
 // Chart padding once the y labels live inside the range: no gutter on
@@ -102,12 +113,13 @@ export function quarterCenturyTicks(startYear, endYear) {
 }
 
 // Quarter-century ticks crowd a narrow x axis, so below the desktop layout
-// only the half-century years stay — unless that leaves fewer than three
-// ticks, as on a short-range chart.
-export function halfCenturyTicksOnMobile(ticks, innerWidth) {
+// only the CENTURY years stay — 1800, 1900, 2000, 2100 (Sandra, 2026-12-22;
+// it was every half century; the projection band already marks 2025) —
+// unless that leaves fewer than three ticks, as on a short-range chart.
+export function centuryTicksOnMobile(ticks, innerWidth) {
   if (!ticks || innerWidth >= DESKTOP_MIN) return ticks;
-  const halved = ticks.filter((d) => d.getFullYear() % 50 === 0);
-  return halved.length >= 3 ? halved : ticks;
+  const centuries = ticks.filter((d) => d.getFullYear() % 100 === 0);
+  return centuries.length >= 3 ? centuries : ticks;
 }
 
 // Year labels (ported from paris-demo, 2026-12-16): the first and last tick

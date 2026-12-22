@@ -2,12 +2,16 @@
   import { AnnotationPoint, AnnotationRange, LineChart, Spline } from "layerchart";
   import { curveMonotoneX } from "d3-shape";
   import { timeFormat } from "d3-time-format";
-  import { xAxisProps, yAxisProps, gridStroke, plotXPadding, chartPadding, resolveAnnotations, excludeZeroTick, endLabelMobileWrap, chartSurface, halfCenturyTicksOnMobile, yearTickFormat, tooltipCard, DESKTOP_MIN } from "$lib/chart-theme";
+  import { xAxisProps, yAxisProps, gridStroke, plotXPadding, chartPadding, resolveAnnotations, excludeZeroTick, endLabelMobileWrap, chartSurface, centuryTicksOnMobile, endLabelPadding, yearTickFormat, tooltipCard, DESKTOP_MIN } from "$lib/chart-theme";
   import { colors } from "$lib/colors";
   import { formatNumber } from "$lib/format";
   import { TapTooltip } from "$lib/tapTooltip.svelte.js";
 
-  let { pair, active = false, playId = 0 } = $props();
+  // `tooltips`: false switches the tooltip off (LayerChart's
+  // tooltipContext={false}). An autoplay figure passes false until its play
+  // has ended, so the tooltip only works once all lines are drawn (Sandra,
+  // 2026-12-22).
+  let { pair, active = false, playId = 0, tooltips = true } = $props();
   let innerWidth = $state(1024);
 
   // Scrolly draw-in for series flagged `drawIn` — full mechanism in
@@ -123,10 +127,10 @@
   });
 
   const formatYear = timeFormat("%Y");
-  // The ticks the axis draws (quarter centuries, half centuries on mobile).
+  // The ticks the axis draws (quarter centuries, centuries on mobile).
   // yearTickFormat reads its full-year ends off this same list; the tooltip
   // header keeps formatYear, always the full year.
-  const xTicks = $derived(halfCenturyTicksOnMobile(pair.xTicks, innerWidth));
+  const xTicks = $derived(centuryTicksOnMobile(pair.xTicks, innerWidth));
   // Values carry the report's thousands grouping (see $lib/format.js); the
   // year axis does not, and is formatted by formatYear above.
   const formatValue = (d) => `${formatNumber(d)}${pair.valueSuffix ?? ""}`;
@@ -165,8 +169,12 @@
   // labels on the left, the end labels on the right, as `xPadding`, so the x
   // axis line and the gridlines run the full width under them. No gutter of
   // its own (chartPadding), so they start flush with the figure's title.
-  const xPadding = $derived(plotXPadding(innerWidth, endLabelAnnotations.length > 0));
-  const padding = chartPadding();
+  // End labels take the chart's right padding instead, so the gridlines stop
+  // before them (chart-theme endLabelPadding).
+  const xPadding = $derived(plotXPadding(innerWidth));
+  const padding = $derived(
+    chartPadding({ right: endLabelPadding(innerWidth, endLabelAnnotations.length > 0) })
+  );
 
   // Tooltip pins on click/tap, so it works on phones too
   // (lib/tapTooltip.svelte.js; replaces the desktop-only tooltips of
@@ -186,7 +194,7 @@
   legend={false}
   rule={false}
   bind:context
-  tooltipContext={tip.props}
+  tooltipContext={tooltips ? tip.props : false}
   {xPadding}
   {padding}
   props={{

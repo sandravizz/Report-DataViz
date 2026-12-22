@@ -43,13 +43,13 @@
   const sections = assignIds([
     {
       id: "ensuring-equality",
-      title: "Ensuring Equality and Prosperity for All",
+      title: "Equality for All",
       subchapters: [
         {
           body: [
-            "The Global Justice Report sets out a new vision for progress in the 21st century: human development and equality grounded in planetary habitability, with a transition path from 2026 to 2100.",
-            "Its conclusion is simple. <mark class=\"accent-mark\">A habitable planet and high well-being for all can be reconciled</mark>, but only if three things happen at once: fast decarbonization, a shift toward sufficiency, and a drastic cut in inequality between and within countries. Without the last, the first two can be neither financed nor politically sustained.",
-            "What is new is the scope. The report models redistribution, financial reform, energy and consumption together, and puts inequality and sufficiency at the centre, which most climate scenarios, the IPCC's included, do not.",
+            "The Global Justice Report attempts to set out a new vision for global progress in the 21st century: <mark class=\"accent-mark\">grounding human development and equality in planetary habitability</mark>. It explores the conditions under which the world could move toward this horizon and traces an economically and ecologically consistent transition path from 2026 to 2100.",
+            "Its main conclusion is simple: it is possible to reconcile planetary habitability and high well-being for all, but only if the transformation rests on three pillars simultaneously. Fast decarbonization of energy systems is necessary. But we also need a major shift toward sufficiency \u2013 understood as a sharp reduction in labour hours and material footprint and large changes in consumption patterns, food habits, land use, and forest cover. In addition, neither decarbonization nor sufficiency can be financed and politically sustained without a drastic reduction in inequality of income, wealth and power, both between countries and within them. The compression of global inequality is not only compatible with deep decarbonization; it is a necessary condition for shared prosperity on a finite planet.",
+            "The Global Justice Report is the first attempt to propose a fully quantified plan going in this direction, combining four dimensions that today's debates often treat separately: redistribution at the world scale, a deep reform of the international financial and economic order, a radical transformation of energy systems, and substantial shifts in consumption patterns. Compared to most climate scenarios, including by the Intergovernmental Panel on Climate Change (IPCC), <mark class=\"accent-mark\">the main novelty is that we model all four dimensions together and place inequality and sufficiency at the center of the analysis</mark>.",
           ],
           charts: [figures.incomeGap],
         },
@@ -57,11 +57,11 @@
     },
     {
       id: "working-less",
-      title: "Working Less, Achieving Gender Equality",
+      title: "Working Less, Achieving More",
       subchapters: [
         {
           body: [
-            "Sufficiency starts with time. The Platform would roughly halve working hours by 2100 (Figure 2), which rising productivity makes possible, as it has in past reductions of the working week.",
+            "The first element of sufficiency in the Global Justice Platform is a large reduction in working hours: from about 2,100 hours to 1,000 hours per year per employed person, between 2025 and 2100 (Figure 2). As observed in historical episodes of working-time reduction, productivity growth makes such reductions possible.",
           ],
           charts: [figures.workHours],
         },
@@ -69,11 +69,11 @@
     },
     {
       id: "compressing",
-      title: "Compressing the Income and Wealth Scale",
+      title: "Challenging Concentration",
       subchapters: [
         {
           body: [
-            "The Platform would flatten income and wealth within countries from 2026 on. Global taxes on wealth and income do two jobs: they fund the Global Justice Fund and curb the concentration of income, wealth and power at the top.",
+            "The Global Justice Platform aims at substantial compression of national income and wealth scales over 2026-2100. Global wealth and income taxes are designed both to raise the resources needed by the Global Justice Fund and to curb the concentration of income, wealth, and power at the top of the world distribution.",
           ],
           charts: figures.incomeSharesSteps,
         },
@@ -82,7 +82,7 @@
         // the report's own conclusion from Chapter 1's introduction.
         {
           body: [
-            "Taken together, the three chapters describe one transition: higher and more equal incomes, shorter working hours and a far flatter income scale. <mark class=\"accent-mark\">It only works if decarbonization, sufficiency and lower inequality advance together</mark>.",
+            "Taken together, the three chapters describe one transition: higher and more equal incomes, shorter working hours and a far flatter income scale. <mark class=\"accent-mark\">Planetary habitability and high well-being for all can be reconciled</mark>, but only if fast decarbonization, sufficiency and a drastic reduction in inequality move forward at the same time.",
           ],
           charts: [],
         },
@@ -188,17 +188,18 @@
                      set exactly as the body, so a phone shows two text styles,
                      title and body. -->
                 <p
-                  class="text-[1.0625rem] leading-[1.6] text-base-content/80 md:text-[1.375rem] md:leading-snug md:text-base-content/90 lg:text-[1.625rem]"
+                  class="text-lg leading-[1.6] text-base-content/80 md:text-[1.375rem] md:leading-snug md:text-base-content/90 lg:text-[1.625rem]"
                 >
                   {@html text.intro}
                 </p>
               {/if}
-              <!-- Body copy: 17px with 1.6 leading on phones, 18px with 1.85
-                   from md (paris-demo's type tiers). /80 ink is well clear of
-                   4.5:1 on #EFF1EF (docs/type-rendering.md). -->
+              <!-- Body copy: 18px with 1.6 leading on phones, 20px with 1.8
+                   from md (Sandra, 2026-12-22: a little larger; was 17 / 18
+                   with 1.85, paris-demo's type tiers). /80 ink is well clear
+                   of 4.5:1 on #EFF1EF (docs/type-rendering.md). -->
               {#each text.body ?? [] as paragraph, j (j)}
                 <p
-                  class="text-[1.0625rem] leading-[1.6] text-base-content/80 md:text-lg md:leading-[1.85] {j === 0 && text.intro
+                  class="text-lg leading-[1.6] text-base-content/80 md:text-xl md:leading-[1.8] {j === 0 && text.intro
                     ? 'mt-6 md:mt-8'
                     : j > 0
                       ? 'mt-6'
@@ -275,34 +276,37 @@
   <div id="charts"></div>
 
   <!-- HIGHLIGHTS: between the cover and the first chapter, so two dark
-       screens never meet. QUIET on purpose: a bold heading, then a plain
-       bulleted list, each item a bold lead-in running into its sentence, at
-       the body copy's size. DESKTOP: from lg the section takes the page
+       screens never meet. QUIET on purpose: a plain list, no heading and no
+       bullets (2026-12-22). Each item is a lead-in heading on its own line,
+       at least the figure titles' size (18px, 20px from lg), wearing the
+       accent underline (`.key-mark` in tailwind.css, the same rule as a
+       marked phrase in the text), then its sentence at body size. DESKTOP: from lg the section takes the page
        width, the highlights running as three columns, each under a
        hairline. TIGHT (Sandra, 2026-12-16): no full-screen height any more,
        as tall as its text with little air above and below (py-8, 10 from
        md, 12 from lg; was py-12 / lg:py-20 inside a full screen). -->
-  <section aria-labelledby="highlights" class="bg-base-200 font-sans text-base-content">
+  <!-- NO HEADING (Sandra, 2026-12-22): the three points stand on their own
+       under the cover; the section keeps "Highlights" as its accessible name.
+       The list's top margin went with the heading. -->
+  <section aria-label="Highlights" class="bg-base-200 font-sans text-base-content">
     <div class="mx-auto w-[88vw] max-w-[40rem] py-8 md:py-10 lg:max-w-[80rem] lg:py-12">
-      <h2
-        id="highlights"
-        class="font-serif text-[2rem] leading-[1.04] font-bold tracking-[-0.01em] sm:text-[2.5rem] lg:text-[3rem]"
-      >
-        Highlights
-      </h2>
       <ul
-        class="mt-6 list-disc space-y-4 pl-5 text-[1.0625rem] leading-[1.6] text-base-content/80 marker:text-base-content md:mt-8 md:space-y-5 md:text-lg md:leading-[1.7] lg:mt-12 lg:grid lg:list-none lg:grid-cols-3 lg:gap-x-10 lg:space-y-0 lg:pl-0 lg:text-base lg:leading-[1.65]"
+        class="list-none space-y-4 text-[1.0625rem] leading-[1.6] text-base-content/80 md:space-y-5 md:text-lg md:leading-[1.7] lg:grid lg:grid-cols-3 lg:gap-x-10 lg:space-y-0 lg:text-base lg:leading-[1.65]"
       >
         {#each highlights as h (h.title)}
           {@const live = openIds.has(h.href.slice(1))}
-          <li class="pl-1 lg:block lg:border-t lg:border-base-content/15 lg:pt-5 lg:pl-0">
+          <li class="lg:block lg:border-t lg:border-base-content/15 lg:pt-5 lg:pl-0">
             {#if live}
-              <a href={h.href} class="font-semibold text-base-content decoration-1 underline-offset-[0.2em] hover:underline lg:mb-2 lg:block"
-                ><span class="lg:hidden">{h.title}:</span><span class="hidden lg:inline">{h.deskTitle}</span></a
+              <a href={h.href} class="mb-1 block text-lg leading-snug font-semibold text-base-content lg:mb-2 lg:text-xl"
+                ><span class="lg:hidden"><span class="key-mark">{h.title}</span></span><span class="hidden lg:inline"
+                  ><span class="key-mark">{h.deskTitle}</span></span
+                ></a
               >
             {:else}
-              <strong class="font-semibold text-base-content lg:mb-2 lg:block"
-                ><span class="lg:hidden">{h.title}:</span><span class="hidden lg:inline">{h.deskTitle}</span></strong
+              <strong class="mb-1 block text-lg leading-snug font-semibold text-base-content lg:mb-2 lg:text-xl"
+                ><span class="lg:hidden"><span class="key-mark">{h.title}</span></span><span class="hidden lg:inline"
+                  ><span class="key-mark">{h.deskTitle}</span></span
+                ></strong
               >
             {/if}
             <span class="lg:hidden">{h.text}</span><span class="hidden lg:inline">{h.deskText}</span>
@@ -323,10 +327,12 @@
            full screen like the cover: under half a screen, so it marks the
            turn of a chapter without stopping the read. The title is
            centred in the band at every size (2026-12-21: on phones it sat at
-           the bottom, too low). -->
+           the bottom, too low). Taller since 2026-12-22 (Sandra): 55% of
+           the phone screen, 58% from lg (was 44 / 46). Leading 1.12, not 1.04 (2026-12-22): at 1.04
+           the two lines of a bold title touched. -->
       <div
         data-chapter-opener
-        class="relative flex min-h-[44svh] items-center overflow-hidden bg-night px-[6vw] py-16 text-white lg:min-h-[46vh]"
+        class="relative flex min-h-[55svh] items-center overflow-hidden bg-night px-[6vw] py-16 text-white lg:min-h-[58vh]"
       >
         <img
           src="/cover.jpg"
@@ -338,7 +344,7 @@
         />
         <div class="absolute inset-0 bg-linear-to-r from-black/75 via-black/55 to-black/35"></div>
         <h2
-          class="relative font-serif text-[1.875rem] leading-[1.04] font-bold tracking-[-0.01em] text-balance sm:max-w-[14ch] sm:text-[3.25rem] lg:text-[4.5rem]"
+          class="relative font-serif text-[1.875rem] leading-[1.12] font-bold tracking-[-0.01em] text-balance sm:max-w-[14ch] sm:text-[3.25rem] lg:text-[4.5rem]"
         >
           {section.title}
         </h2>
@@ -437,7 +443,7 @@
           href="https://sandraviz.com"
           target="_blank"
           rel="noopener"
-          class="mt-2 inline-block text-sm font-semibold underline decoration-accent decoration-2 underline-offset-4 md:mt-4 md:text-base lg:text-lg"
+          class="mt-2 inline-block text-sm font-semibold underline decoration-accent decoration-3 underline-offset-1 md:mt-4 md:text-base lg:text-lg"
           >Get in touch →</a
         >
     </div>

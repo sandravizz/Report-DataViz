@@ -157,27 +157,34 @@
   --desc-left: calc(var(--fig-left) + var(--fig-w) + var(--pair-gap));
 }
 
-/* Accent underline for a marked phrase in running text, as on main: a solid
+/* THE ACCENT UNDERLINE, one treatment everywhere (Sandra, 2026-12-22,
+   option B of the "underline or band" comparison): a marked phrase in
+   running text and the key-point headings under the cover wear the same
    spring-green rule under text that keeps its own ink. A real underline, not
    a highlighter band. It stays a `mark` for semantics, with the browser's
-   default yellow ground stripped.
+   default yellow ground stripped; the key points use `.key-mark` on a span.
 
-   A flat 2px rule 4px under the baseline, both absolute rather than em-based
-   on purpose: an em thickness grows with the 18px body copy and turns the
-   quiet rule into a bar.
+   3px, 1px under the baseline (was 2px at 4px): the spring green is only
+   1.17:1 on the light ground, so a thin rule far below the words nearly
+   vanished and read as detached from them. Closer and a pixel thicker, it
+   reads as part of the words. Absolute, not em-based: an em thickness grows
+   with the 18px body copy and turns the quiet rule into a bar.
 
-   `skip-ink` stays at its `auto` default: a long marked phrase in running text
-   is full of descenders, and a rule ploughing through every g and p has to sit
-   far below the baseline to clear them, which is what makes it read as
-   detached from its words. Letting it break around them lets it sit close. */
+   `skip-ink` stays at its `auto` default: the rule breaks around the
+   descenders, which is what lets it sit this close to the baseline.
+
+   The same 3px / 1px is used by the Tailwind-underlined links on the cover,
+   in the header and on the ending screen (decoration-3 underline-offset-1). */
 @layer components {
-  mark.accent-mark {
+  mark.accent-mark,
+  .key-mark {
     background: none;
     color: inherit;
     text-decoration-line: underline;
     text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 1px;
+    text-decoration-skip-ink: auto;
   }
 }
 

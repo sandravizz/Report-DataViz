@@ -13,6 +13,13 @@ const allSeries = [
 ];
 
 const base = {
+  // ONE TITLE FOR ALL THREE STEPS (Sandra, 2026-12-22): a title that changed
+  // with every step of the autoplay was too much movement for the reader.
+  // A QUESTION, not the finding (Sandra, 2026-12-22): the autoplay builds up
+  // to the answer, so the title must not give it away. Open, not specific
+  // (no year, no group). "Could": after 2025 the lines are a scenario, not
+  // observed data or a forecast. One line on a phone (31 characters).
+  title: "How Could Income Shares Change?",
   subtitle: "Global Income Shares in Post-Tax Income, 1800–2100",
   source: "Sources & series: gjp.wid.world (F13)",
   sourceUrl: "https://gjp.wid.world",
@@ -42,21 +49,18 @@ const stepSeries = (newValue, values) =>
 export const incomeSharesSteps = [
   {
     ...base,
-    title: "The Top 10% Share Has Swung Widely, and Is Set to Shrink",
     description:
-      "For two centuries, the top 10% has taken about half of all income. Under the Platform, that share drops steeply after 2025.",
+      "For two centuries, the top 10% has taken about half of all income. Under the plan, that share drops steeply after 2025.",
     series: stepSeries("top10", ["top10"]),
   },
   {
     ...base,
-    title: "The Middle 40% Holds Roughly Steady",
     description:
       "In the projection, the middle 40% barely moves. Its share edges up only slightly.",
     series: stepSeries("middle40", ["top10", "middle40"]),
   },
   {
     ...base,
-    title: "The Bottom 50% Overtakes the Top 10% Around 2050",
     description:
       "The bottom half gains the most. <mark class=\"accent-mark\">Its share grows more than fourfold and overtakes the top 10% around 2050</mark>.",
     series: stepSeries("bottom50", ["top10", "middle40", "bottom50"]),
@@ -73,8 +77,9 @@ export const incomeSharesSteps = [
         link: { type: "swoop" },
         labelProps: { textAnchor: "end", verticalAnchor: "middle", dx: -4 },
         mobile: {
-          labelXOffset: 20,
-          labelYOffset: 36,
+          // Closer to the smaller phone ring (2026-12-22; was 20 / 36).
+          labelXOffset: 14,
+          labelYOffset: 24,
           props: { label: { width: 180, truncate: false } },
         },
       }),

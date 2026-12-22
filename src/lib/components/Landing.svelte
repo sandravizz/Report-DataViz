@@ -133,7 +133,7 @@
           href="https://gjp.wid.world"
           target="_blank"
           rel="noopener"
-          class="link-hover decoration-accent decoration-2 underline-offset-4">WID</a
+          class="link-hover decoration-accent decoration-3 underline-offset-1">WID</a
         > (2026)
       </p>
       <!-- White text, green rule, underlined always rather than on hover. `decoration-*`
@@ -146,7 +146,7 @@
           href="https://www.sandraviz.com/"
           target="_blank"
           rel="noopener"
-          class="underline decoration-accent decoration-2 underline-offset-4">SandraViz</a
+          class="underline decoration-accent decoration-3 underline-offset-1">SandraViz</a
         >
       </p>
     </div>

@@ -124,8 +124,9 @@ step to buy back the contrast.
 **Buttons speak two words.** A hairline OUTLINE means download (the PNG | CSV
 split button, Full report); a SOFT FILL — ink at 6% — means opens something
 (Index, Interpretation, More from …). Labels roll letter by letter on hover
-(`RollText`). Links take the accent as a *rule* instead: a 2px underline in
-running text. Details: [figure-footer-controls.md](figure-footer-controls.md).
+(`RollText`). Links and marked phrases take the accent as a *rule* instead: a 3px
+underline 1px under the baseline (2026-12-22, was 2px at 4px; the spring
+green is too faint on the light ground to sit far below the words). Details: [figure-footer-controls.md](figure-footer-controls.md).
 
 ## Type
 
@@ -160,6 +161,18 @@ Colour rule above forbids.
 Locked spec, the per-branch table, and the list of files it touches
 (`downloadFigure.js`'s `MUTED` is the easy one to miss):
 [type-rendering.md](type-rendering.md).
+
+**A figure's text has five levels, one clear step apart** (2026-12-22, option
+C of the chart-text comparison). Title, subtitle, chart text (annotations,
+legend, end labels), axis labels, source. The subtitle is always bigger than
+anything inside the plot; title and subtitle differ by size and weight only
+(the subtitle is light, in full ink, the Reuters way); inside the plot all text
+is one size and colour ranks it (speaking text in ink, axis numbers in the
+green-grey). On `main`: title 20 / subtitle 16 light / chart text 14 /
+source 12 on desktop; 16 / 14 light / 12 / 11 on phones. The rules, the
+reasons and the FT and Reuters values:
+[typography.md](../.claude/skills/dataviz/references/typography.md). The
+story of how it was found: [design-journal.md](design-journal.md).
 
 ## Charts
 

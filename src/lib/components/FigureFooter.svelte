@@ -64,11 +64,13 @@
 
 <!-- A figure of three or more stacked panels (small multiples) gives most
      of the air above the source back to its plots: mt-6/lg:mt-8 instead of
-     mt-10/lg:mt-20 (Sandra, 2026-10-29). -->
+     mt-10/lg:mt-20 (Sandra, 2026-10-29). Phones and tablets: 20px above the
+     source, not 40 (2026-12-22, squeezed charts on phones); the room goes to
+     the plot. -->
 <div
   class="{pair.panels?.length > 2
     ? 'mt-6 lg:mt-8'
-    : 'mt-10 lg:mt-20'} flex flex-nowrap items-center justify-between gap-2 font-sans text-[11px] tracking-wide text-base-content/65 md:text-xs"
+    : 'mt-5 lg:mt-20'} flex flex-nowrap items-center justify-between gap-2 font-sans text-[11px] tracking-wide text-base-content/65 md:text-xs"
 >
   <span class="leading-snug">
     {#if pair.sourceUrl}

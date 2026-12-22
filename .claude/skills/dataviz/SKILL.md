@@ -42,6 +42,9 @@ Color comes LAST. Most bad charts pick colors first.
    the baseline, 2px lines, ≥8px markers, a 2px surface gap between fills (stacked
    segments and adjacent bars alike) and a 2px surface ring on overlapping marks,
    selective direct labels. → `references/marks-and-anatomy.md`
+   **Set the text levels** (title, subtitle, chart text, axis, source): one
+   clear step between neighbours, subtitle always bigger than anything in the
+   plot. → `references/typography.md`
 5. **Add the hover layer — by default.** An HTML/SVG chart *is* interactive; ship
    a crosshair+tooltip on line/area and a per-mark hover tooltip on bar/dot/cell.
    The only form that skips it is a bare stat tile with no plot. Hit targets bigger
@@ -152,6 +155,7 @@ it snap each slot to the nearest passing step. Structure and rules stay as writt
 | `references/choosing-a-form.md` | Which chart type / is it even a chart? |
 | `references/color-formula.md` | The four jobs, the six checks, snap-to-passing |
 | `references/marks-and-anatomy.md` | Mark specs, spacers, labels, figures, hero number |
+| `references/typography.md` | **Text levels of a figure** — sizes, weights, colours, why; FT and Reuters values |
 | `references/interaction.md` | Tooltips & hover, filters & time ranges |
 | `references/components.md` | The pieces a chart is made of — build each in plain HTML |
 | `references/anti-patterns.md` | **What goes wrong — check every chart against this** |

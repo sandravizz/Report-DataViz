@@ -8,11 +8,11 @@
 
   // `active` and `playId` are only consumed by LineChartPanel, for its
   // draw-in animation (playId: an autoplay replay, ScrollySection).
-  let { pair, active = false, playId = 0 } = $props();
+  let { pair, active = false, playId = 0, tooltips = true } = $props();
 </script>
 
 {#if pair.kind === "bar-horizontal"}
   <BarChartPanelHorizontal {pair} />
 {:else if pair.kind === "line"}
-  <LineChartPanel {pair} {active} {playId} />
+  <LineChartPanel {pair} {active} {playId} {tooltips} />
 {/if}

@@ -212,13 +212,14 @@ export async function downloadFigureImage({
   );
 
   const pad = 28;
-  // 12px, not 11: this is ChartDisplay's eyebrow, which is `text-xs` — the
-  // same size the legend below already matches with `legendSize`. It was the
-  // one metric in the header that had drifted off its page value.
+  // 12px, not 11: this is ChartDisplay's eyebrow, which is `text-xs`. It was
+  // the one metric in the header that had drifted off its page value.
   const numberSize = 12;
   const railHeight = 1;
   const titleSize = 20;
-  const subtitleSize = 14;
+  // 16px light: the page's desktop subtitle (lg:text-base font-light,
+  // 2026-12-22), one step above the 14px chart text.
+  const subtitleSize = 16;
   // 11px, not 12: the source line and the wordmark are `text-[11px]` on the
   // page (FigureFooter.svelte), the one caption size that is not `text-xs`.
   const footerSize = 11;
@@ -228,7 +229,7 @@ export async function downloadFigureImage({
   const measure = document.createElement("canvas").getContext("2d");
   measure.font = `500 ${titleSize}px ${FONT_FAMILY}`;
   const titleLines = wrapLines(measure, title, textWidth);
-  measure.font = `400 ${subtitleSize}px ${FONT_FAMILY}`;
+  measure.font = `300 ${subtitleSize}px ${FONT_FAMILY}`;
   const subtitleLines = subtitle ? wrapLines(measure, subtitle, textWidth) : [];
   measure.font = `400 ${footerSize}px ${FONT_FAMILY}`;
   withTracking(measure, true);
@@ -248,13 +249,15 @@ export async function downloadFigureImage({
   const numberBlockHeight = number ? numberLineHeight + 12 + railHeight + 16 : 0;
 
   // The figure's legend (`legend`: [{ label, color }]), one row under the
-  // subtitle as on the page: 10px dots, text-xs light labels.
-  const legendSize = 12;
+  // subtitle as on the page: 10px dots, 14px regular labels (the desktop
+  // chart-text size, 2026-12-22; they were 12px light).
+  const legendSize = 14;
   const legendLineHeight = legendSize * 1.4;
   const legendRowHeight = legendLineHeight;
-  // 20px above the legend, as on the page at lg (ChartDisplay's figure
-  // header: title, 8px, subtitle, 20px, legend).
-  const legendBlockHeight = legend?.length ? 20 + legendRowHeight : 0;
+  // As on the page since 2026-12-22: the legend is attached to the chart,
+  // not the header — subtitle, 24px, legend, 12px, chart (without a legend:
+  // subtitle, 24px, chart).
+  const legendBlockHeight = legend?.length ? 24 + legendRowHeight - 12 : 0;
 
   const headerHeight =
     pad +
@@ -309,7 +312,7 @@ export async function downloadFigureImage({
   }
   if (subtitleLines.length) {
     y += 8;
-    ctx.font = `400 ${subtitleSize}px ${FONT_FAMILY}`;
+    ctx.font = `300 ${subtitleSize}px ${FONT_FAMILY}`;
     for (const line of subtitleLines) {
       ctx.fillText(line, pad, y);
       y += subtitleLineHeight;
@@ -317,9 +320,9 @@ export async function downloadFigureImage({
   }
 
   if (legend?.length) {
-    y += 20;
+    y += 24;
     let lx = pad;
-    ctx.font = `300 ${legendSize}px ${FONT_FAMILY}`;
+    ctx.font = `400 ${legendSize}px ${FONT_FAMILY}`;
     for (const item of legend) {
       ctx.fillStyle = item.color;
       ctx.beginPath();

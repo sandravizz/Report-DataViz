@@ -110,10 +110,15 @@
                start (Sandra: a circular arrow reads as "reload"). 28px on
                phones and tablets, the SAME size as the Interpretation button
                beside it (it was larger and looked like one more thing); 36px
-               at lg, where it stands alone. Heroicons 20px solid. -->
+               at lg, where it stands alone. Heroicons 20px solid.
+               lg:-my-2 (2026-12-22): at lg the row is otherwise just the
+               20px "FIGURE n" line, and the 36px button made Figure 3's row
+               taller, pushing its eyebrow further from the rail than in
+               Figures 1 and 2. The negative margin keeps the button's size
+               but lets it take only the text's height in the row. -->
           <button
             type="button"
-            class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content lg:size-9"
+            class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-base-content/6 text-base-content transition-colors duration-200 hover:bg-accent hover:text-accent-content active:bg-accent active:text-accent-content lg:size-9 lg:-my-2"
             aria-label={playLabel}
             title={playLabel}
             onclick={player.toggle}
@@ -166,13 +171,17 @@
            "a certain padding always after title, subtitle"):
              title
              ↕ 4px (8px at lg)    subtitle
-             ↕ 16px (20px at lg)  legend, when the figure has `legendItems`
-             ↕ 40px (48px at lg)  the chart
+             ↕ 24px (48px at lg)
+             legend, when the figure has `legendItems` (since 2026-12-22)
+             ↕ 12px               the chart
            The legend used to sit absolutely inside the gap under the
            subtitle, so on desktop it touched the subtitle; it is in flow now
            and the chart always starts the same distance below whatever the
            header ends on. -->
-      <div class="mb-10 lg:mb-12">
+      <!-- 24px under the header on phones and tablets, not 40 (Sandra,
+           2026-12-22: the charts looked squeezed on her phone); the room goes
+           to the plot. -->
+      <div class="mb-6 lg:mb-12">
         <!-- ONE HEIGHT FOR EVERY STEP (Sandra, 2026-12-21): every step's
              title (and subtitle) is laid in the same grid cell, only this
              step's visible, so the block is as tall as the LONGEST of them —
@@ -189,7 +198,14 @@
             </div>
           {/each}
         </div>
-        <div class="mt-1 grid font-sans text-xs text-base-content md:text-sm lg:mt-2">
+        <!-- SUBTITLE, Reuters way (Sandra, 2026-12-22, option C of the
+             chart-text comparison): one size step above the chart text at
+             every width (14px under lg, where chart text is 12; 16px from lg,
+             where it is 14) and set apart from the title by weight alone:
+             light, full ink. It had been 14px beside 14px chart text on
+             desktop and read smaller than the axis labels. Rules and why:
+             .claude/skills/dataviz/references/typography.md -->
+        <div class="mt-1 grid font-sans text-sm font-light text-base-content lg:mt-2 lg:text-base">
           <!-- `pair.subtitleMobile`: a figure's own phone subtitle, swapped
                at md. -->
           {#each pairs as other, k (k)}
@@ -203,27 +219,34 @@
             </div>
           {/each}
         </div>
-        {#if pair.legendItems}
-          <!-- Manual legend for charts whose series list would make a useless
-               one (figure 2's eight grey region lines): a few {label, color}
-               entries. DOM, not chart SVG, so downloadFigure.js redraws it
-               from the same entries for the PNG. -->
-          <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-xs font-light lg:mt-5">
-            {#each pair.legendItems as item (item.label)}
-              <div class="flex items-center gap-1.5">
-                <span class="size-2.5 shrink-0 rounded-full" style:background-color={item.color}></span>
-                <span>{item.label}</span>
-              </div>
-            {/each}
-          </div>
-        {/if}
       </div>
+
+      {#if pair.legendItems}
+        <!-- Manual legend for charts whose series list would make a useless
+             one (figure 2's eight grey region lines): a few {label, color}
+             entries. DOM, not chart SVG, so downloadFigure.js redraws it
+             from the same entries for the PNG.
+             Chart text size (2026-12-22): 12px, 14px from lg, regular.
+             ATTACHED TO THE CHART (Sandra, 2026-12-22, option C of the legend
+             comparison): the header ends on the subtitle and the legend sits
+             12px above the plot, as the chart's own key. Between subtitle
+             (16px above) and chart it had floated, belonging to neither. -->
+        <div class="mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 font-sans text-xs font-normal lg:text-sm">
+          {#each pair.legendItems as item (item.label)}
+            <div class="flex items-center gap-1.5">
+              <span class="size-2.5 shrink-0 rounded-full" style:background-color={item.color}></span>
+              <span>{item.label}</span>
+            </div>
+          {/each}
+        </div>
+      {/if}
 
       <div class="flex min-h-0 flex-1 gap-6">
         <!-- `active` drives LineChartPanel's one-shot line draw-in
              (docs/scrolly-line-draw-in.md). -->
         <!-- playId: a replay re-arms the chart's one-shot draw-in. -->
-        <ChartPanel {pair} active={i === activeIndex && inView} {playId} />
+        <!-- Autoplay: no tooltip until the play has ended (all lines drawn). -->
+        <ChartPanel {pair} active={i === activeIndex && inView} {playId} tooltips={!player || player.state === "ended"} />
       </div>
 
       <FigureFooter {pair} figureEl={figureRefs[i]} number={pair.number} progress={stepProgress} />

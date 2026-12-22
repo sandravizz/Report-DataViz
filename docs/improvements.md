@@ -76,6 +76,15 @@ Branch columns: **main**, **tmpl** (`template`), **iw**, **kiel**
 | 24 | Phone body 17px with 1.6 leading; 18px with 1.85 from tablet | 2026-09-30, fdl | ? | ✓ | | | | ✓ | ✓ | ✓ |
 | 25 | Lede set exactly like the body on phones | 2026-10-27, carta | ? | ✓ | | | | ✓ | ✓ | ✓ |
 | 26 | Tablet type tier between phone and desktop | 2026-09-16, fdl | ? | ✓ | | | | ✓ | ✓ | ✓ |
+| 36 | Chart text hierarchy: subtitle one step above chart text (16 light / 14 on desktop), legend at chart-text size, all stepping at lg (`dataviz` skill `references/typography.md`) | 2026-12-22, main | no | ✓ | | | | | | |
+| 37 | Accent underline 3px, 1px under the baseline, everywhere (marked phrases, key points, links); was 2px at 4px | 2026-12-22, main | no | ✓ | | | | | | |
+| 38 | Key points under the cover: no heading, no bullets, lead-in headings at figure-title size with the accent underline | 2026-12-22, main | no | ✓ | | | | | | |
+| 39 | Phones: x axis shows century years only (1800 1900 2000 2100) | 2026-12-22, main | no | ✓ | | | | | | |
+| 40 | Gridlines and x axis stop before the end labels (end-label space as chart padding, not xPadding) | 2026-12-22, main | no | ✓ | | | | | | |
+| 41 | Phones: smaller callout ring (8 / 7px) with its label closer | 2026-12-22, main | no | ✓ | | | | | | |
+| 42 | Phones: 24px header-to-chart and 20px chart-to-source, so the plot gets the room | 2026-12-22, main | no | ✓ | | | | | | |
+| 43 | Autoplay figure: one fixed title for all steps; tooltip only once the play has ended | 2026-12-22, main | no | ✓ | | | | | | |
+| 44 | Projection label lifted 8px off the plot | 2026-12-22, main | no | ✓ | | | | | | |
 
 ## Working knowledge (docs and skills)
 

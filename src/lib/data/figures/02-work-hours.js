@@ -41,7 +41,7 @@ export default {
   title: "Using Productivity Gains to Reduce Work Hours",
   subtitle: "Avg. Annual Labour Hours per Employee, 1800–2100",
   description:
-    "Working hours fell for a century, then stalled around 1975. <mark class=\"accent-mark\">The Platform would halve them again by 2100</mark>, in every region alike, turning productivity gains into time rather than more consumption.",
+    "Working hours fell for a century, then stalled around 1975. <mark class=\"accent-mark\">The plan would halve them again by 2100</mark>, in every region alike, turning productivity gains into time rather than more consumption.",
   source: "Sources & series: gjp.wid.world (F2)",
   sourceUrl: "https://gjp.wid.world",
   kind: "line",
@@ -85,7 +85,8 @@ export default {
       mobile: {
         labelPlacement: "top",
         labelXOffset: 0,
-        labelYOffset: 32,
+        // 20, not 32 (2026-12-22): closer to the smaller phone ring.
+        labelYOffset: 20,
         props: {
           label: {
             textAnchor: "middle",
@@ -109,6 +110,9 @@ export default {
       link: { type: "swoop" },
       labelProps: { textAnchor: "end", verticalAnchor: "middle", dx: -4 },
       mobile: {
+        // Closer to the smaller phone ring (2026-12-22).
+        labelXOffset: 18,
+        labelYOffset: 14,
         props: { label: { truncate: false, width: 100 } },
       },
     }),
