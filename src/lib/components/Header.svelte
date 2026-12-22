@@ -2,7 +2,6 @@
   import { onMount } from "svelte";
   import { fly } from "svelte/transition";
   import { cubicIn, quintOut } from "svelte/easing";
-  import { HoverGlide } from "$lib/hoverGlide.svelte.js";
   import RollText from "./RollText.svelte";
 
   // Hover marks are ink, never an accent colour (as in the place line).
@@ -71,12 +70,8 @@
     return rows.map((row, k) => ({ ...row, num: k + 1 }));
   }
 
-  // Rows hover with the shared gliding block (lib/hoverGlide.svelte.js).
-  const glide = new HoverGlide();
-
   function openToc(event) {
     openedByPointer = (event?.detail ?? 0) > 0;
-    glide.hide();
     reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     sheet?.showModal();
     open = true;
@@ -281,10 +276,11 @@
        down the page. PHONES (below md) get a compact tier: smaller type and
        gaps and a w-8 number column. Both tiers are still shown — content is
        never dropped on a phone.
-       Hover is the gliding highlight block (see `glide` above), in the
-       accent green since 2026-12-22 (Sandra; it was ink at 6%), not an
-       underline: chapter rows already carry a rule beneath, so an underline
-       read as a second line. A sub-chapter row also goes to full ink.
+       HOVER (Sandra, 2026-12-22): the accent underline under the title TEXT
+       only, the page's 3px rule at 1px, so the mark is as long as the words.
+       It replaced a gliding block across the whole row (ink at 6%, then
+       green for an hour), which read as too long. A sub-chapter row also
+       goes to full ink.
        The "Index" heading sits pulled up close to the top bar (negative top
        margin from md up) rather than a gap below it.
        DESKTOP (lg) fits the whole list in one screen: the curtain drops to
@@ -311,18 +307,7 @@
       </a>
     </h2>
 
-    <!-- `isolate` keeps the block's -z-10 inside this list: behind the rows,
-         above the sheet's ground. It reaches a little past the column on both
-         sides so titles and numbers keep some air inside it. -->
-    <div
-      {@attach glide.attach}
-      class="relative isolate mt-[3dvh] md:mt-12 lg:mt-[3dvh]"
-    >
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute -inset-x-3 top-0 -z-10 bg-accent"
-      style={glide.style}
-    ></div>
+    <div class="relative mt-[3dvh] md:mt-12 lg:mt-[3dvh]">
 
     <ol class="flex list-none flex-col gap-[2.4dvh] md:gap-10 lg:gap-[2.4dvh]">
       {#each sections as section, i (section.id)}
@@ -347,10 +332,10 @@
             href="#{section.id}"
             onclick={(e) => goTo(e, section.id)}
             data-row
-            class="flex items-baseline gap-4 border-b border-base-content pt-[0.6dvh] pb-[0.8dvh] text-[0.9375rem] leading-snug font-semibold md:gap-5 md:pt-2 md:pb-2.5 md:text-lg lg:pt-[0.4dvh] lg:pb-[0.8dvh]"
+            class="group flex items-baseline gap-4 border-b border-base-content pt-[0.6dvh] pb-[0.8dvh] text-[0.9375rem] leading-snug font-semibold md:gap-5 md:pt-2 md:pb-2.5 md:text-lg lg:pt-[0.4dvh] lg:pb-[0.8dvh]"
           >
             <span class="w-8 shrink-0 tabular-nums md:w-10">{section.num ?? i + 1}.0</span>
-            <span>{section.title}</span>
+            <span class="decoration-accent decoration-3 underline-offset-1 group-hover:underline group-focus-visible:underline">{section.title}</span>
           </a>
           {/if}
 
@@ -373,10 +358,10 @@
                     href="#{row.id}"
                     onclick={(e) => goTo(e, row.id)}
                     data-row
-                    class="flex items-baseline gap-4 py-[0.5dvh] text-[0.9375rem] leading-snug text-base-content/80 md:gap-5 md:py-2 md:text-lg lg:py-[0.4dvh] lg:text-base transition-colors duration-150 hover:text-base-content"
+                    class="group flex items-baseline gap-4 py-[0.5dvh] text-[0.9375rem] leading-snug text-base-content/80 md:gap-5 md:py-2 md:text-lg lg:py-[0.4dvh] lg:text-base transition-colors duration-150 hover:text-base-content"
                   >
                     <span class="w-8 shrink-0 text-base-content/65 tabular-nums md:w-10">{section.num ?? i + 1}.{row.num}</span>
-                    <span>{row.title}</span>
+                    <span class="decoration-accent decoration-3 underline-offset-1 group-hover:underline group-focus-visible:underline">{row.title}</span>
                   </a>
                   {/if}
                 </li>
